@@ -4,29 +4,333 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07080b">
-<title>Thirty years inside the jet of 3C 273 · coadd</title>
-<meta name="description" content="A Hubble image and 118 observed VLBA epochs show bright knots traveling through the quasar 3C 273’s radio jet from 1995 to 2026.">
-<meta property="og:image" content="https://coadd.strangesystems.dev/assets/plates/3c-273/radio-2021-08-01.webp">
+<title>3C 273 and its galaxy-sized jet, caught in motion · coadd</title>
+<meta name="description" content="Dive from a restored Hubble portrait of quasar 3C 273 into 30 years of real radio observations. Explore the jet, scrub 118 epochs, and download the images.">
+<meta property="og:image" content="https://coadd.strangesystems.dev/assets/plates/3c-273/viewer/hubble.webp">
 <link rel="stylesheet" href="../gs.css">
 <style>
-.jet-film { max-width: 48rem; margin: 0 auto; }
-.jet-film video, .jet-film .jet-gif { display: block; width: 100%; height: auto; background: #000; }
-.jet-film figcaption, .jet-sheet figcaption { color: var(--lb-text-2); font-size: .92rem; line-height: 1.6; margin-top: .75rem; }
-.jet-links { display: flex; flex-wrap: wrap; gap: .45rem 1.2rem; margin: .65rem 0 0; }
-.jet-film a { color: var(--lb-gold); text-underline-offset: .15em; }
-.jet-sheet { margin: 1.25rem 0; }
-.jet-sheet img { display: block; width: 100%; height: auto; }
-.jet-evidence li + li { margin-top: .55rem; }
+.quasar-stage {
+  --bg-space: #090909;
+  --text-white: #ffffff;
+  --text-silver: #c6ced8;
+  --text-muted: #929cac;
+  --accent-amber: #f5b242;
+  --track-slate: #3a4250;
+  --font-display: "Inter Display", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.quasar-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--bg-space);
+  overflow: hidden;
+  container-type: inline-size;
+  user-select: none;
+  font-family: var(--font-sans);
+  color: var(--text-white);
+}
+
+/* --- Image / Canvas Layers --- */
+.layer-hubble,
+.layer-vlba {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+.layer-vlba {
+  mix-blend-mode: screen; /* additive-like handoff over Hubble glow */
+}
+
+/* Soft top vignette so upper galaxies stay visible while text pops */
+.top-vignette {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 16cqw;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.61) 0%,
+    rgba(0, 0, 0, 0.24) 55%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* --- Top Editorial Header (Veritasium style) --- */
+.hud-header {
+  position: absolute;
+  top: 3.1cqw;
+  left: 4.1cqw;
+  right: 4.1cqw;
+  padding-left: 1.8cqw;
+  border-left: 0.38cqw solid var(--accent-amber);
+  filter: drop-shadow(0 0.22cqw 0.55cqw rgba(0, 0, 0, 0.78));
+  pointer-events: none;
+  z-index: 20;
+  will-change: opacity;
+}
+
+.hud-kicker {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1.67cqw;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+  line-height: 1.2;
+  margin-bottom: 0.55cqw;
+}
+
+.hud-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 3.48cqw; /* auto-steps up to 3.94cqw for short titles */
+  letter-spacing: -0.015em;
+  color: var(--text-white);
+  line-height: 1.15;
+  margin: 0 0 0.65cqw 0;
+}
+
+.hud-sub {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 2.35cqw;
+  color: var(--text-silver);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  margin: 0;
+}
+
+/* --- SVG Overlay (Core Reticle, Jet Elbow Callout, Scale Rings) --- */
+.hud-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 15;
+  filter: drop-shadow(0 0.15cqw 0.35cqw rgba(0, 0, 0, 0.7));
+}
+
+.jet-label-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 31px; /* in 1320x1320 SVG viewBox */
+  fill: var(--text-white);
+}
+
+.jet-label-sub {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 25px;
+  fill: var(--text-silver);
+}
+
+.ring-label {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ring-label--highlight {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 30px;
+}
+
+/* --- Hubble Bottom Metadata --- */
+.hud-hubble-footer {
+  position: absolute;
+  left: 4.1cqw;
+  right: 4.1cqw;
+  bottom: 2.8cqw;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.67cqw;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 20;
+  filter: drop-shadow(0 0.15cqw 0.3cqw rgba(0, 0, 0, 0.75));
+}
+
+.hud-hubble-footer .credit {
+  color: var(--text-muted);
+}
+
+.hud-hubble-footer .fov-tag {
+  color: var(--text-silver);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- VLBA Bottom HUD (Scale Bar, Date Readout, Timeline Scrubber) --- */
+.hud-vlba-footer {
+  position: absolute;
+  left: 4.4cqw;
+  right: 4.4cqw;
+  bottom: 2.8cqw;
+  pointer-events: none;
+  z-index: 20;
+  filter: drop-shadow(0 0.15cqw 0.35cqw rgba(0, 0, 0, 0.72));
+}
+
+.vlba-top-row {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 5.2cqw;
+  margin-bottom: 1.8cqw;
+}
+
+.scale-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9cqw;
+}
+
+.scale-bar {
+  width: 16.67cqw;
+  height: 1.35cqw;
+  border-left: 0.23cqw solid var(--text-white);
+  border-right: 0.23cqw solid var(--text-white);
+  position: relative;
+}
+
+.scale-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 0.23cqw;
+  background: var(--text-white);
+  transform: translateY(-50%);
+}
+
+.scale-label {
+  font-size: 1.82cqw;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-silver);
+  text-transform: uppercase;
+}
+
+.vlba-date {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 4.1cqw;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-white);
+  line-height: 1;
+}
+
+.timeline-track {
+  position: relative;
+  height: 0.3cqw;
+  background: var(--track-slate);
+  border-radius: 999px;
+  margin-bottom: 1.5cqw;
+}
+
+.timeline-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--accent-amber);
+  border-radius: 999px;
+}
+
+.timeline-dot {
+  position: absolute;
+  top: 50%;
+  width: 1.67cqw;
+  height: 1.67cqw;
+  border-radius: 50%;
+  background: var(--accent-amber);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+}
+
+.timeline-dot::after {
+  content: "";
+  width: 0.76cqw;
+  height: 0.76cqw;
+  border-radius: 50%;
+  background: var(--text-white);
+}
+
+.timeline-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.timeline-year {
+  font-weight: 600;
+  font-size: 1.97cqw;
+  color: var(--text-silver);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-credit {
+  font-weight: 500;
+  font-size: 1.67cqw;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.jet-film { max-width: 58rem; margin: 0 auto; }
 .jet-film [hidden] { display: none; }
-.jet-controls { padding: .85rem 0; border-bottom: 1px solid var(--lb-line); }
-.jet-controls label { display: flex; justify-content: space-between; gap: .8rem; color: var(--lb-text-2); font-size: .9rem; }
-.jet-controls output { color: var(--lb-text); font-variant-numeric: tabular-nums; }
-.jet-controls input { width: 100%; min-height: 32px; accent-color: var(--lb-gold); }
-.jet-chapters { display: flex; flex-wrap: wrap; gap: .45rem; }
-.jet-film button { cursor: pointer; }
-.jet-mode { display: block; margin-top: .85rem; }
-.jet-message { color: var(--lb-text-2); }
-.jet-message:empty { display: none; }
+.quasar-stage { isolation:isolate; border-radius:.7rem; touch-action:none; }
+.quasar-stage[data-zoomed="true"] { cursor:grab; touch-action:none; }
+.quasar-stage:active[data-zoomed="true"] { cursor:grabbing; }
+.hud-kicker { font-size:max(9px,1.67cqw); }
+.hud-title { font-size:max(16px,3.48cqw); }
+.hud-sub { font-size:max(11px,2.35cqw); }
+.hud-hubble-footer, .timeline-credit, .scale-label, .timeline-year { font-size:max(9px,1.67cqw); }
+.hud-hubble-footer { gap:.6rem; }
+.fov-tag { text-align:right; }
+.quasar-controls { margin-top: .8rem; padding:.8rem; border:1px solid var(--lb-line); border-radius:.7rem; display:grid; grid-template-columns:1fr 1fr; gap:.8rem 1.4rem; }
+.quasar-controls label { display:flex; justify-content:space-between; gap:.5rem; color:var(--lb-text-2); font-size:.9rem; }
+.quasar-controls output { color:var(--lb-text); font-variant-numeric:tabular-nums; }
+.quasar-controls input { display:block; width:100%; min-height:28px; margin:0; accent-color:var(--lb-gold); }
+.quasar-actions, .jet-links { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; }
+.quasar-actions { grid-column:1 / -1; }
+.quasar-actions button, .quasar-stops a { min-height:44px; padding:.45rem .75rem; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; line-height:1.2; }
+.quasar-actions .quasar-play { background:#f5b242; border-color:#f5b242; color:#17110a; font-weight:700; margin-right:auto; }
+.quasar-stops { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; margin:.7rem 0; }
+.quasar-stops a[aria-current="location"] { border-color:var(--lb-gold); color:var(--lb-gold); }
+.quasar-stops a { text-align:center; }
+.jet-links { gap:.4rem 1.2rem; }
+.jet-links a, .jet-evidence a { text-underline-offset:.18em; }
+.jet-film figcaption, .jet-sheet figcaption, .quasar-status { color:var(--lb-text-2); font-size:.92rem; line-height:1.55; margin-top:.65rem; }
+.quasar-status:empty { display:none; }
+.jet-sheet { margin:1.35rem 0; }
+.jet-sheet img, .jet-film video { display:block; width:100%; height:auto; }
+.jet-evidence li + li { margin-top:.55rem; }
+@media(max-width:560px) {
+ .quasar-controls { grid-template-columns:1fr; gap:.35rem; }
+ .quasar-stops { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .quasar-actions button { padding-inline:.55rem; }
+ .timeline-credit { letter-spacing:.02em; }
+}
 </style>
 </head>
 <body class="gs">
@@ -41,32 +345,100 @@
 <main id="main">
 <header class="wrap story-head">
  <span class="kicker">3C 273 · Quasar in Virgo</span>
- <h1>Thirty years inside the jet of 3C 273</h1>
- <p class="lede">Watch the bright core in the upper left. Around 2003, a knot separates from the glare and moves down the jet. Years later there is a whole chain of them, brightening, spreading and fading as they go. The radio waves that make this motion visible took about 1.97 billion years to reach us.</p>
+ <h1>A galaxy-sized jet, caught in motion</h1>
+ <p class="lede">About two billion light-years away, a supermassive black hole powers a jet on the scale of the Milky Way. Start with the restored Hubble portrait, then dive into the central 300 light-years to watch bright knots move through 30 years of real radio observations.</p>
  <p class="readout story-loc">Spencer Nunamaker</p>
 </header>
 
 <div class="wrap">
  <figure class="jet-film" id="film">
-  <video id="jet-movie" controls playsinline preload="metadata" width="1080" height="1080" aria-label="3C 273 jet time-lapse from 1995 to 2026" poster="assets/3c-273/optical-poster.webp">
-   <source src="assets/3c-273/3c273_30yr_master.mp4" type="video/mp4">
-   <img src="assets/3c-273/optical-poster.webp" width="800" height="800" alt="Hubble view of 3C 273 with a reticle around its brilliant core and the thin outer jet labeled below and to the right." fetchpriority="high">
-  </video>
-  <img class="jet-gif" id="jet-gif" width="1080" height="1080" decoding="async" hidden alt="Looping time-lapse of 118 observations of the radio jet of 3C 273, with a Hubble opening and a date and scale on every radio frame.">
-  <div class="jet-controls" id="jet-controls" hidden>
-   <label for="jet-epoch"><span>Scrub through observations</span><output id="jet-date" for="jet-epoch" aria-live="off">1995-11-06</output></label>
-   <input id="jet-epoch" type="range" min="0" max="117" value="0">
-   <div class="jet-chapters" aria-label="Jump to a chapter" role="group">
-    <button class="pill" type="button" data-epoch="opening">Hubble opening</button>
-    <button class="pill" type="button" data-epoch="2003-02-28">2003 · Knot separates</button>
-    <button class="pill" type="button" data-epoch="2013-02-10">2013 · Chain of knots</button>
-    <button class="pill" type="button" data-epoch="2026-05-23">2026 · Last observation</button>
+<div class="quasar-stage" id="quasarStage" tabindex="0" role="group" aria-label="Zoomable view of 3C 273" aria-describedby="quasar-help">
+  <img class="layer-hubble" id="layerHubble" src="assets/3c-273/viewer/hubble.webp" width="1320" height="1320" fetchpriority="high" alt="The bright quasar 3C 273 surrounded by galaxies, with its optical jet extending down and to the right." />
+  <canvas class="layer-vlba" id="layerVlba" width="480" height="480" aria-hidden="true" style="opacity:0"></canvas>
+
+  <div class="top-vignette" id="topVignette"></div>
+
+  <header class="hud-header" id="hudHeader">
+    <div class="hud-kicker" id="hudKicker">Quasar 3C 273 · Hubble visible light</div>
+    <div class="hud-title" id="hudTitle">A supermassive black hole 2B light-years away</div>
+    <p class="hud-sub" id="hudSub">Full field ~800,000 ly · North up, east left</p>
+  </header>
+
+  <svg aria-hidden="true" class="hud-svg" viewBox="0 0 1320 1320">
+    <!-- Hubble Core Reticle + 45° Elbow Jet Callout -->
+    <g id="hubbleCallouts">
+      <!-- Core corners centered at (654.8, 658.4), r=52, len=14 -->
+      <g stroke="#f5b242" stroke-width="3" fill="none" opacity="0.82">
+        <path d="M602.8,620.4 V606.4 H616.8" />
+        <path d="M706.8,620.4 V606.4 H692.8" />
+        <path d="M602.8,696.4 V710.4 H616.8" />
+        <path d="M706.8,696.4 V710.4 H692.8" />
+      </g>
+
+      <!-- 45° elbow callout anchored to upper-mid jet knot (833, 825) -->
+      <circle cx="833" cy="825" r="9" stroke="#f5b242" stroke-width="2" fill="none" opacity="0.75" />
+      <circle cx="833" cy="825" r="4" fill="#ffffff" />
+      <polyline points="839,819 877,781 921,781" stroke="#ffffff" stroke-width="2" fill="none" opacity="0.85" />
+      <text x="935" y="777" class="jet-label-title">Optical plasma jet</text>
+      <text x="935" y="812" class="jet-label-sub">Milky-Way scale</text>
+    </g>
+
+    <!-- Dynamic Concentric Scale Rings -->
+    <g id="scaleRings"></g>
+  </svg>
+
+  <footer class="hud-hubble-footer" id="hubbleFooter">
+    <span class="credit">NASA / ESA HUBBLE · CUSTOM HDR</span>
+    <span class="fov-tag">FIELD OF VIEW ~800,000 LY</span>
+  </footer>
+
+  <footer class="hud-vlba-footer" id="vlbaFooter" style="opacity:0">
+    <div class="vlba-top-row">
+      <div class="scale-bar-wrap">
+        <div class="scale-bar"></div>
+        <span class="scale-label">50 LIGHT-YEARS</span>
+      </div>
+      <div class="vlba-date" id="vlbaDate">1995-11</div>
+    </div>
+    <div class="timeline-track">
+      <div class="timeline-fill" id="timelineFill"></div>
+      <div class="timeline-dot" id="timelineDot"></div>
+    </div>
+    <div class="timeline-meta">
+      <span class="timeline-year">1995</span>
+      <span class="timeline-credit">118 REAL OBSERVATIONS · MOJAVE / VLBA 15 GHZ</span>
+      <span class="timeline-year">2026</span>
+    </div>
+  </footer>
+</div>
+  <div class="quasar-controls" id="quasarControls" hidden>
+   <div class="quasar-actions">
+    <button class="pill quasar-play" id="quasarPlay" type="button">Play the scale dive</button>
+    <button class="pill" id="quasarOut" type="button" aria-label="Zoom out">−</button>
+    <button class="pill" id="quasarIn" type="button" aria-label="Zoom in">+</button>
+    <button class="pill" id="quasarReset" type="button">Reset view</button>
+   </div>
+   <div>
+    <label for="quasarZoom"><span>Field of view</span><output id="quasarField">~800,000 ly</output></label>
+    <input id="quasarZoom" type="range" min="0" max="1000" value="0">
+   </div>
+   <div>
+    <label for="quasarEpoch"><span>Scrub radio observations</span><output id="quasarDate">1995-11-06</output></label>
+    <input id="quasarEpoch" type="range" min="0" max="117" value="0">
    </div>
   </div>
-  <button class="pill jet-mode" id="jet-mode" type="button" aria-controls="jet-gif" aria-pressed="false" hidden>Play full-resolution GIF</button>
-  <p class="jet-message" id="jet-message" role="status"></p>
-  <figcaption>Hubble’s optical view cuts to 118 naturally weighted 15 GHz VLBA observations from November 1995 to May 2026, matched to a common resolution. The film is silent. Amber encodes radio brightness.</figcaption>
-  <p class="jet-links"><a href="assets/3c-273/3c273_30yr_master.mp4" download>Download MP4</a><a id="jet-gif-download" href="assets/3c-273/3c273_30yr_full_resolution.gif" download>Full-resolution GIF · 7 MB</a><a href="assets/3c-273/3c273_30yr_reddit.gif" download>600 px GIF</a></p>
+  <p class="quasar-status" id="quasarStatus" role="status"></p>
+  <figcaption id="quasar-help">Pinch or use + and − to zoom, then drag to look around. Pick a feature for a close-up or scrub the radio timeline one observation at a time.</figcaption>
+  <nav class="quasar-stops" id="quasarStops" aria-label="Explore six features" hidden>
+   <a class="pill" href="#hubble-field">Hubble field</a>
+   <a class="pill" href="#optical-jet">Outer optical jet</a>
+   <a class="pill" href="#spiral-galaxy">Background spiral</a>
+   <a class="pill" href="#radio-core">Radio core</a>
+   <a class="pill" href="#knot-detachment">2003–05 knot</a>
+   <a class="pill" href="#latest-epoch">2026 knot chain</a>
+  </nav>
+  <noscript><p>The interactive zoom needs JavaScript. <a href="assets/3c-273/viewer/guided-film.mp4">Play the scale dive as a video</a>.</p></noscript>
+  <p class="jet-links"><a href="assets/3c-273/3c273_30yr_fullres_reddit.gif" download>Download Reddit GIF · 12.0 MB</a><a href="assets/3c-273/research/3c273-hubble-north-up.png" download>Download north-up portrait</a><a href="assets/3c-273/viewer/guided-film.mp4">Watch the video</a></p>
  </figure>
  <dl class="quick">
   <div><dt>Light-travel time</dt><dd>1.97 billion years</dd><dd>Redshift 0.1576</dd></div>
@@ -74,34 +446,40 @@
   <div><dt>Projected radio field</dt><dd>About 300 light-years</dd><dd>34 milliarcseconds across</dd></div>
   <div><dt>Common resolution</dt><dd>1.55 milliarcseconds</dd><dd>About 14 projected light-years</dd></div>
  </dl>
- <p class="credit-line">Radio data from NRAO’s Very Long Baseline Array and the MOJAVE database maintained by the MOJAVE team (<a href="https://doi.org/10.3847/1538-4365/aa9c44">Lister et al. 2018</a>). Optical data from NASA/ESA Hubble, ACS/WFC program GO-13327, via MAST. Processing and film by Spencer Nunamaker.</p>
+ <p class="credit-line">Radio data from NRAO’s Very Long Baseline Array and the MOJAVE database maintained by the MOJAVE team (<a href="https://doi.org/10.3847/1538-4365/aa9c44">Lister et al. 2018</a>). Optical data from NASA/ESA Hubble ACS/WFC via MAST. Processing and film by Spencer Nunamaker.</p>
 </div>
 
 <article class="story-body">
  <section>
   <h2>From a galaxy-sized jet to its inner few hundred light-years</h2>
-  <p>At first, 3C 273 looks like a star. It is the brilliant nucleus of a distant galaxy, where gas falling toward a supermassive black hole powers a quasar. In the Hubble image, look down and right for the broken streak of light. Parts of that optical jet lie roughly 200,000 projected light-years from the core. The straight spikes across the quasar are instrumental, which is why the outer jet has its own label. <a href="https://doi.org/10.3847/0004-637X/818/2/195">Hubble study of the large-scale jet</a></p>
-  <p>The reticle stays in the same place as the picture cuts to radio. North stays up and east stays left. The new view spans just 34 thousandths of an arcsecond. At this scale, the familiar direction of the jet is still there, but the outer optical jet lies far beyond the frame. The camera has effectively traded a view of the jet crossing its galaxy for a look at the first stretch we can follow in this radio sequence.</p>
+  <p>In 1963, 3C 273 became the first quasar identified. It looks like a star, but it is the brilliant nucleus of a distant galaxy. Gas falling toward the black hole powers an accretion disk so bright that, placed 30 light-years away, the quasar would look as bright as the Sun from Earth. In the Hubble image, look down and right for the broken streak of light. The optical jet spans on the order of 100,000–200,000 projected light-years, comparable to the width of the Milky Way. The straight spikes across the quasar are instrumental, which is why the outer jet has its own label. <a href="https://science.nasa.gov/missions/hubble/nasas-hubble-gets-the-best-image-of-bright-quasar-3c-273/">Hubble study of the large-scale jet</a></p>
+  <p>The reticle stays in the same place as the picture cuts to radio. North stays up and east stays left. The view narrows by about 2,700 times. The radio frame spans just 34 thousandths of an arcsecond. At this scale, the familiar direction of the jet is still there, but the outer optical jet lies far beyond the frame. The camera has effectively traded a view of the jet crossing its galaxy for a look at the first stretch we can follow in this radio sequence.</p>
  </section>
 
  <section id="optical-color">
-  <h2>The optical jet in color</h2>
-  <p>The light in this square started toward Earth about two billion years ago. The quasar looks like a star, but the square spans roughly 400,000 light-years at its distance. Follow the narrow chain of light down and right from the bright core. The 34-milliarcsecond radio frame in the film covers about 1/1,300 of this image’s width on the sky.</p>
+  <h2>Rebuilding the Hubble portrait</h2>
+  <p>The challenge was to show the faint galaxies and knots in the outer jet without turning the quasar’s glare into a flat white patch. I went back to 26 calibrated exposures from the Hubble archive. The red and blue groups use ACS F850LP and F435W exposures from 2004, with both short and long integrations. The green group uses sixteen F606W exposures from 2014. The long frames bring up faint structure. The short frames give us valid measurements in parts of the glare where the long frames saturate. <a href="assets/3c-273/research/individual-hubble-exposures.json">Exposure-by-exposure record</a></p>
   <figure class="jet-sheet">
-   <a href="assets/3c-273/research/optical-rgb.webp"><img src="assets/3c-273/research/optical-rgb.webp" width="1125" height="1125" loading="lazy" decoding="async" alt="North-up Hubble color image of the 3C 273 quasar. Its bright nucleus is above and left of center, and knots in the optical jet extend down and right among fainter galaxies."></a>
-   <figcaption>A 45-arcsecond field assembled from Hubble ACS/WFC observations in F435W, F606W and F850LP. North is up and east is left. Diffraction spikes and some detector structure remain visible around the nucleus. Data from NASA, ESA and STScI via MAST.</figcaption>
+   <a href="assets/3c-273/research/3c273-hubble-north-up.png"><img src="assets/3c-273/viewer/hubble.webp" width="1320" height="1320" loading="lazy" decoding="async" alt="The final Hubble restoration, with a warm quasar core, continuous pale diffraction spikes, and a thin optical jet pointing down and right."></a>
+   <figcaption>The final coadd restoration rotated north-up and east-left to match the radio view. <a href="assets/3c-273/research/3c273-hubble-north-up.png" download>Download north-up PNG</a> · <a href="assets/3c-273/research/restored-cross-master.png" download>Download the approved original framing</a>. Optical data from NASA, ESA and STScI via MAST.</figcaption>
   </figure>
+  <p>Reviewing one filter at a time made the problem visible. The same sky lands on the same coordinates, but the telescope’s diffraction spikes come in at different angles across the observations. In a straightforward RGB stack, a spike that dominates one band can become a bright pink or green line. The blue frames also show a set of arcs offset from the core, consistent with internal reflections. Those patterns belong to the optics. The broken chain farther out is the quasar’s optical jet. <a href="https://hst-docs.stsci.edu/acsdhb/chapter-4-acs-data-processing-considerations/4-5-image-anomalies">Hubble ACS imaging artifacts</a></p>
   <figure class="jet-sheet">
-   <a href="assets/3c-273/research/optical-quality.webp"><img src="assets/3c-273/research/optical-quality.webp" width="1080" height="410" loading="lazy" decoding="async" alt="Three views of the same quasar core show where shorter Hubble exposures supplied valid data and where the calibrated exposures still leave saturated or missing pixels."></a>
-   <figcaption>Teal marks pixels recovered from shorter exposures in the same filter. Pink marks pixels with no valid measurement after masking. The <a href="assets/3c-273/research/optical-audit.json">optical processing receipt</a> lists the exposures, sampling, and remaining gaps.</figcaption>
+   <a href="assets/3c-273/research/optical-rings.webp"><img src="assets/3c-273/research/optical-rings.webp" width="975" height="744" loading="lazy" decoding="async" alt="Matching Hubble crops in red, green and blue filters show different angles of diffraction and the strongest arcs in the blue exposures."></a>
+   <figcaption>Same sky, same grayscale stretch. The arcs stand out in F435W. Dark holes include flagged detector pixels.</figcaption>
   </figure>
-  <p><a href="https://github.com/junovhs/coadd/releases/download/3c273-optical-v1/3c273_coadd_optical_pack.zip">Download the coadd Studio FITS bundle</a>. Unzip it and drop the folder into Studio to grade the three optical bands. The bundle also includes a separate F105W near-infrared frame with clipped corners.</p>
+  <p>I tested a two-band stack to see which gaps could be filled from valid measurements in other exposures. The final portrait uses that higher-fidelity light near the nucleus within a broader color composite. That kept the pale cross continuous and the surrounding galaxies distinct. The figures below show what changed between the review versions. <a href="assets/3c-273/research/restored-optical-provenance.json">Optical provenance</a> · <a href="assets/3c-273/research/two-band-coverage-receipt.json">Two-band coverage record</a></p>
+  <figure class="jet-sheet">
+   <a href="assets/3c-273/research/restoration-cross.webp"><img src="assets/3c-273/research/restoration-cross.webp" width="1026" height="544" loading="lazy" decoding="async" alt="Restoration comparison showing changes to the quasar’s diffraction spikes and inner glare."></a>
+   <figcaption>Core restoration review. Compare the continuity and color of the spikes with the faint jet and galaxies farther from the core. <a href="assets/3c-273/research/two-band-recovery.webp">Open the two-band pixel recovery comparison</a>.</figcaption>
+  </figure>
+  <p>The full north-up canvas spans about 800,000 projected light-years. At the original grid’s sampling, one 0.05-arcsecond pixel covers about 440 projected light-years. The entire radio frame spans about 300. The pixel comparison describes the image sampling.</p>
  </section>
 
  <section>
   <h2>Watch the gaps open between knots</h2>
-  <p>At about 0:04, in the 2003–2005 sequence, watch the dark space grow between the bright inner region and a knot farther down. From about 0:08, beginning in 2013, the jet looks more like a chain. Several bright patches can be followed outward through nearby observations, while others fade, blend or brighten. The knots mark patterns in the radio glow from fast electrons moving through magnetic fields. Following a knot means following a brightness feature, which can change shape as the jet evolves. <a href="https://www.cv.nrao.edu/MOJAVE/sourcepages/1226+023.shtml">MOJAVE observations and component tracks</a></p>
-  <p>There is a reason astronomers have watched this jet so closely. In MOJAVE’s published component analysis, the median apparent speed of 31 moving features was roughly eight times the speed of light, and the fastest reached nearly fifteen. Light emitted later by a knot heading partly toward us has a shorter distance to travel. The two signals arrive closer together in time, making the motion across the sky appear faster than light. Those speeds come from published measurements. The film is a way to see the changing structure for yourself. <a href="https://www.cv.nrao.edu/MOJAVE/sourcepages/1226+023.shtml">MOJAVE kinematics</a> · <a href="https://ned.ipac.caltech.edu/level5/Sept04/Kellermann2/Kellermann3_7.html">Light-travel geometry</a></p>
+  <p>In the 2003–2005 sequence, watch the dark space grow between the bright inner region and a knot farther down. From 2013 onward, the jet looks more like a chain. Several bright patches can be followed outward through nearby observations, while others fade, blend or brighten. The knots mark patterns in the radio glow from fast electrons moving through magnetic fields. Following a knot means following a brightness feature, which can change shape as the jet evolves. <a href="https://www.cv.nrao.edu/MOJAVE/sourcepages/1226+023.shtml">MOJAVE observations and component tracks</a></p>
+  <p>There is a reason astronomers have watched this jet so closely. In MOJAVE’s published component analysis, the median apparent speed of 31 moving features was roughly eight times the speed of light, and the fastest reached nearly fifteen. Light emitted later by a knot heading partly toward us has a shorter distance to travel. The two signals arrive closer together in time, making the motion across the sky appear faster than light even though the plasma stays below light speed. Those speeds come from published measurements. The film is a way to see the changing structure for yourself. <a href="https://www.cv.nrao.edu/MOJAVE/sourcepages/1226+023.shtml">MOJAVE kinematics</a> · <a href="https://ned.ipac.caltech.edu/level5/Sept04/Kellermann2/Kellermann3_7.html">Light-travel geometry</a></p>
   <figure class="jet-sheet">
    <a href="assets/3c-273/3c273_30yr_contact_sheet.png"><img src="assets/3c-273/3c273_30yr_contact_sheet.png" width="1604" height="1411" loading="lazy" alt="Twenty dated VLBA observations show the bright core at upper left and amber radio knots changing position and brightness down the jet from 1995 to 2026."></a>
    <figcaption>Twenty observations sampled across the full baseline, with projected 50-light-year scale bars. Open the sheet to compare individual epochs.</figcaption>
@@ -116,7 +494,7 @@
    <summary>Registration, display and optical provenance</summary>
    <p>The radio maps share a north-up grid sampled at 0.05 milliarcseconds per pixel. Each restored beam was convolved to 1.55 milliarcseconds (circular FWHM), with the Gaussian beam area accounted for in the flux units. Alignment uses the archive’s core reference. The smoothed brightness peak within that region moves by up to 0.86 milliarcseconds, so the core is a practical reference for this film rather than an absolute astrometric position.</p>
    <p>Median off-source RMS after matching is 5.40 mJy per beam. The same asinh stretch, 19.35 mJy per beam display floor and amber palette apply to every radio frame. The projected scale is about 8.88 light-years per milliarcsecond for a flat cosmology with H₀ = 70 km s⁻¹ Mpc⁻¹ and Ωₘ = 0.3.</p>
-   <p>The optical opening uses the May 2014 ACS/WFC F606W observation from GO-13327. The reticle marks the quasar position from the image’s sky-coordinate solution. The exact calibrated data product is <a href="https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/hst_13327_01_acs_wfc_f606w_jca201_drc.fits">hst_13327_01_acs_wfc_f606w_jca201_drc.fits</a>.</p>
+   <p>The May 2014 ACS/WFC F606W observation from GO-13327 supplies the green band and the reticle’s sky reference. Its calibrated mosaic is <a href="https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/hst_13327_01_acs_wfc_f606w_jca201_drc.fits">hst_13327_01_acs_wfc_f606w_jca201_drc.fits</a>.</p>
   </details>
   <p>The frame that feels most still is the first one, where Hubble holds the whole optical jet in view. Replay the radio sequence and that still picture takes on a different meaning. The narrow streak has an inner life you can follow from one observation to the next.</p>
  </section>
@@ -124,15 +502,17 @@
  <section class="jet-evidence">
   <h2>Research files</h2>
   <ul>
+   <li><a href="assets/3c-273/3c273_30yr_master.mp4" download>1080p radio time-lapse master</a> and <a href="assets/3c-273/3c273_30yr_contact_sheet.png" download>dated radio contact sheet</a>.</li>
    <li><a href="assets/3c-273/3c273_30yr_epoch_audit.csv" download>133-epoch audit</a> with every source FITS link, SHA-256 hash, native beam, noise measurement and inclusion decision.</li>
    <li><a href="assets/3c-273/research/README.txt">Processing notes</a> and <a id="jet-receipt" href="assets/3c-273/research/full-render-receipt.json" download>final render settings and selection</a>, with the <a href="assets/3c-273/research/beam-matched-audit.json" download>beam-matched diagnostics</a> and <a href="assets/3c-273/research/hst-mast-record.json" download>Hubble catalog record</a>.</li>
    <li><a href="assets/3c-273/research/mojave_test_movie.gif" download>Original 40-epoch test</a>, <a href="assets/3c-273/research/mojave_contact_sheet.png">12-frame test sheet</a> and <a href="assets/3c-273/research/pilot-40-epoch-receipt.json" download>matched I/Q/U screening receipt</a>.</li>
+   <li><a href="https://github.com/junovhs/coadd/releases/download/3c273-optical-v1/3c273_coadd_optical_pack.zip">Studio optical FITS bundle</a>. Extract the archive, then open its folder in Studio to edit the aligned optical bands.</li>
    <li><a href="assets/3c-273/research/archive-inventory.json" download>Three-source archive inventory</a> and <a href="assets/3c-273/research/prior-art-review.txt">prior-art review</a>. The <a href="https://www.cv.nrao.edu/MOJAVE/movies.html">MOJAVE movie gallery</a> includes the team’s own interpolated jet visualizations.</li>
   </ul>
  </section>
 </article>
 </main>
 <footer class="foot"><div class="foot-inner"><a href="../case-studies.html">More spotlights</a></div></footer>
-<script src="3c-273.js" defer></script>
+<script src="3c-273.js" type="module"></script>
 </body>
 </html>

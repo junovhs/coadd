@@ -1,0 +1,328 @@
+{
+  "common_deep_rgb_fraction": 0.8987120132953467,
+  "field_arcsec": [
+    70.2,
+    69.6
+  ],
+  "size": [
+    1404,
+    1392
+  ],
+  "grid_arcsec": 0.05,
+  "comparator": "https://esahubble.org/images/potw1346a/",
+  "orientation": "Matches the supplied ESA photograph; north is 159.6 degrees clockwise from vertical",
+  "registration": {
+    "F850LP_to_F606W": {
+      "dx_px": -6.461538461538462,
+      "dy_px": 4.769230769230769,
+      "matched_controls": 26,
+      "residual_rms_arcsec": 0.038074980525429486
+    },
+    "F435W_to_F606W": {
+      "dx_px": -6.625,
+      "dy_px": 4.125,
+      "matched_controls": 24,
+      "residual_rms_arcsec": 0.03267580654449609
+    }
+  },
+  "inputs": [
+    {
+      "role": "red_long",
+      "name": "j8ea03f3q",
+      "filename": "j8ea03f3q_flt.fits",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/j8ea03f3q_flt.fits",
+      "exptime": 570.0,
+      "dates": "2004-04-19",
+      "sections": [
+        [
+          1,
+          574,
+          2048,
+          0,
+          1541
+        ]
+      ],
+      "finite": 0.8613863919180011
+    },
+    {
+      "role": "red_long",
+      "name": "j8ea03f6q",
+      "filename": "j8ea03f6q_flt.fits",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/j8ea03f6q_flt.fits",
+      "exptime": 570.0,
+      "dates": "2004-04-19",
+      "sections": [
+        [
+          1,
+          580,
+          2048,
+          0,
+          1546
+        ]
+      ],
+      "finite": 0.8573917501719226
+    },
+    {
+      "role": "red_long",
+      "name": "j8ea03f7q",
+      "filename": "j8ea03f7q_flt.fits",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/j8ea03f7q_flt.fits",
+      "exptime": 570.0,
+      "dates": "2004-04-19",
+      "sections": [
+        [
+          1,
+          586,
+          2048,
+          0,
+          1551
+        ]
+      ],
+      "finite": 0.859822715066968
+    },
+    {
+      "role": "blue_long",
+      "name": "j8ea03fiq",
+      "filename": "j8ea03fiq_flt.fits",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/j8ea03fiq_flt.fits",
+      "exptime": 605.0,
+      "dates": "2004-04-19",
+      "sections": [
+        [
+          1,
+          574,
+          2048,
+          0,
+          1541
+        ]
+      ],
+      "finite": 0.8603374594753905
+    },
+    {
+      "role": "blue_long",
+      "name": "j8ea03fnq",
+      "filename": "j8ea03fnq_flt.fits",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/j8ea03fnq_flt.fits",
+      "exptime": 605.0,
+      "dates": "2004-04-19",
+      "sections": [
+        [
+          1,
+          580,
+          2048,
+          0,
+          1546
+        ]
+      ],
+      "finite": 0.8601435348920982
+    },
+    {
+      "role": "blue_long",
+      "name": "j8ea03fwq",
+      "filename": "j8ea03fwq_flt.fits",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/j8ea03fwq_flt.fits",
+      "exptime": 605.0,
+      "dates": "2004-04-19",
+      "sections": [
+        [
+          1,
+          586,
+          2048,
+          0,
+          1551
+        ]
+      ],
+      "finite": 0.8567081532239578
+    },
+    {
+      "role": "red_short",
+      "name": "j8ea03f1q",
+      "filename": "j8ea03f1q_flt.fits",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/j8ea03f1q_flt.fits",
+      "exptime": 3.0,
+      "dates": "2004-04-19",
+      "sections": [
+        [
+          1,
+          574,
+          2048,
+          0,
+          1541
+        ]
+      ],
+      "finite": 0.877237040311753
+    },
+    {
+      "role": "red_short",
+      "name": "j8ea03f2q",
+      "filename": "j8ea03f2q_flt.fits",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/j8ea03f2q_flt.fits",
+      "exptime": 9.0,
+      "dates": "2004-04-19",
+      "sections": [
+        [
+          1,
+          574,
+          2048,
+          0,
+          1541
+        ]
+      ],
+      "finite": 0.877198153060222
+    },
+    {
+      "role": "blue_short",
+      "name": "j8ea03fgq",
+      "filename": "j8ea03fgq_flt.fits",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/j8ea03fgq_flt.fits",
+      "exptime": 1.0,
+      "dates": "2004-04-19",
+      "sections": [
+        [
+          1,
+          574,
+          2048,
+          0,
+          1541
+        ]
+      ],
+      "finite": 0.875694342109572
+    },
+    {
+      "role": "blue_short",
+      "name": "j8ea03fhq",
+      "filename": "j8ea03fhq_flt.fits",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/j8ea03fhq_flt.fits",
+      "exptime": 5.0,
+      "dates": "2004-04-19",
+      "sections": [
+        [
+          1,
+          574,
+          2048,
+          0,
+          1541
+        ]
+      ],
+      "finite": 0.8766030757769263
+    },
+    {
+      "role": "green",
+      "name": "hst_13327_01_acs_wfc_f606w_jca201",
+      "filename": "hst_13327_01_acs_wfc_f606w_jca201_drc.fits",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/hst_13327_01_acs_wfc_f606w_jca201_drc.fits",
+      "exptime": 9376.0,
+      "dates": "2014-05-28",
+      "sections": [
+        [
+          1,
+          130,
+          1932,
+          2503,
+          4297
+        ]
+      ],
+      "finite": 0.9765034016111602
+    },
+    {
+      "role": "green_short",
+      "name": "jcm101jsq",
+      "filename": "jcm101jsq_flc.fits",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/jcm101jsq_flc.fits",
+      "exptime": 20.0,
+      "dates": "2015-01-06",
+      "sections": [
+        [
+          2,
+          1125,
+          3068,
+          86,
+          1993
+        ]
+      ],
+      "finite": 0.8561396830074991
+    },
+    {
+      "role": "green_short",
+      "name": "jcm101juq",
+      "filename": "jcm101juq_flc.fits",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/jcm101juq_flc.fits",
+      "exptime": 20.0,
+      "dates": "2015-01-06",
+      "sections": [
+        [
+          2,
+          1128,
+          3073,
+          146,
+          2048
+        ]
+      ],
+      "finite": 0.8585665545076464
+    }
+  ],
+  "layers": {
+    "Deep optical/F850LP-deep.fits": {
+      "fraction_valid": 0.9218376477715559,
+      "band": "F850LP",
+      "inputs": [
+        "j8ea03f3q",
+        "j8ea03f6q",
+        "j8ea03f7q"
+      ],
+      "sha256": "a9c2419ac749513d89f4110961520f2393cf8f7215ff66188ea8bfd9777c913a"
+    },
+    "Deep optical/F606W-deep.fits": {
+      "fraction_valid": 0.9765034016111602,
+      "band": "F606W",
+      "inputs": [
+        "hst_13327_01_acs_wfc_f606w_jca201"
+      ],
+      "sha256": "8003219317a5698b2bcf03fd348e9b3890006aaf596f09f9db69a3890e218b54"
+    },
+    "Deep optical/F435W-deep.fits": {
+      "fraction_valid": 0.920523156334938,
+      "band": "F435W",
+      "inputs": [
+        "j8ea03fiq",
+        "j8ea03fnq",
+        "j8ea03fwq"
+      ],
+      "sha256": "d258d6ce9d37b00c54dfca0c05b2648abc034a973f22a795c1804792374e7146"
+    },
+    "Short optical/F850LP-3s.fits": {
+      "fraction_valid": 0.8154431509316566,
+      "band": "F850LP",
+      "inputs": [
+        "j8ea03f1q"
+      ],
+      "sha256": "7d8b66fd532bb29402d339535f786a045e2e37472bb41b444a3729571883677a"
+    },
+    "Short optical/F850LP-9s.fits": {
+      "fraction_valid": 0.8154528727445394,
+      "band": "F850LP",
+      "inputs": [
+        "j8ea03f2q"
+      ],
+      "sha256": "7102a5615ce8cc7e07e6fa2491781d3be79041d62913551f0a47355c5496d085"
+    },
+    "Short optical/F435W-1s.fits": {
+      "fraction_valid": 0.8124053402429839,
+      "band": "F435W",
+      "inputs": [
+        "j8ea03fgq"
+      ],
+      "sha256": "eeac26e5880b0b1482d33acfb1b54e71b037feb97d3905fc76218c276f0694f9"
+    },
+    "Short optical/F435W-5s.fits": {
+      "fraction_valid": 0.8143123505910862,
+      "band": "F435W",
+      "inputs": [
+        "j8ea03fhq"
+      ],
+      "sha256": "4a612f6fcb0e83690f3c212bdca0c11d651d6fd9faa3a05838617e9d71bdf07d"
+    }
+  },
+  "preprocessing": "DQ/weight masking and WCS resampling, photometric conversion, then same-filter median for the deep red and blue exposures. No cross-band or short/long compositing.",
+  "limits": "Some band edges and saturated nuclear pixels are missing from individual planes. A VALID extension records coverage. The 45 arcsecond preview is not a component of these FITS."
+}
