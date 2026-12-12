@@ -335,15 +335,15 @@
  .portrait-compare h2 { margin: 0 0 .35rem; }
  .portrait-figure { margin: 0; }
  .portrait-compare p { margin: .55rem 0 .85rem; }
- .portrait-frame { --wipe: 44%; position: relative; aspect-ratio: 1404 / 1392; background: #090909; overflow: hidden; border-radius: .7rem; isolation: isolate; }
- .portrait-frame img { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
- .portrait-classic { clip-path: inset(0 calc(100% - var(--wipe)) 0 0); }
+ .portrait-frame { --wipe: 44%; position: relative; aspect-ratio: 1404 / 1392; background: #090909; overflow: hidden; border-radius: .7rem; isolation: isolate; touch-action: pan-y; touch-action: pan-y pinch-zoom; user-select: none; }
+ .portrait-frame[data-interactive] { cursor: ew-resize; }
+ .portrait-frame img { display: block; width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none; }
+ .portrait-classic { position: absolute; inset: 0 auto 0 0; width: var(--wipe); overflow: hidden; }
+ .portrait-classic img { width: auto; max-width: none; right: auto; }
  .portrait-wipe { position: absolute; left: var(--wipe); inset-block: 0; width: 2px; background: #f5b242; transform: translateX(-50%); pointer-events: none; }
  .portrait-grip { position: absolute; top: 72%; left: 50%; transform: translate(-50%,-50%); display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 50%; background: #f5b242; color: #17110a; box-shadow: 0 2px 10px #0009; font: 700 1.1rem system-ui, sans-serif; }
- .portrait-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; appearance: none; }
- .portrait-range::-webkit-slider-thumb { appearance: none; width: 1px; height: 44px; }
- .portrait-range::-moz-range-thumb { width: 1px; height: 44px; border: 0; }
- .portrait-frame:focus-within { outline: 2px solid #f5b242; outline-offset: 3px; }
+ .portrait-range { display: block; width: 100%; min-height: 44px; margin: 0; accent-color: #f5b242; cursor: ew-resize; }
+ .portrait-range[hidden] { display: none; }
  .portrait-labels { display: flex; justify-content: space-between; gap: .75rem; margin: .55rem 0 .35rem; color: var(--lb-text-2); font-size: .88rem; }
  .portrait-labels span:last-child { color: #f5b242; text-align: right; }
  .portrait-caption { color: var(--lb-text-2); font-size: .92rem; line-height: 1.55; }
@@ -369,14 +369,14 @@
 <div class="wrap">
  <section class="portrait-compare" id="portrait-comparison" aria-labelledby="portrait-heading">
   <h2 id="portrait-heading">The new Hubble portrait of 3C 273</h2>
-  <p id="portrait-help">Drag to compare the original release with the new restoration. Look along the jet and around the quasar’s glare for faint galaxies. <a href="#film">Jump to the radio time-lapse</a></p>
+  <p id="portrait-help">Swipe across the image or use the slider below to compare the original release with the new restoration. Look along the jet and around the quasar’s glare for faint galaxies. <a href="#film">Jump to the radio time-lapse</a></p>
   <figure class="portrait-figure">
    <div class="portrait-frame" id="portraitFrame">
     <img src="assets/3c-273/viewer/coadd-portrait.webp" width="1404" height="1392" fetchpriority="high" alt="The coadd Hubble restoration of quasar 3C 273, with the outer jet and faint background galaxies.">
-    <img class="portrait-classic" src="assets/3c-273/viewer/wfpc2-comparison.webp" width="1404" height="1392" decoding="async" alt="The 2013 ESA/Hubble WFPC2 image of the same sky, registered to the new restoration.">
+    <div class="portrait-classic"><img src="assets/3c-273/viewer/wfpc2-comparison.webp" width="1404" height="1392" decoding="async" alt="The 2013 ESA/Hubble WFPC2 image of the same sky, registered to the new restoration."></div>
     <span class="portrait-wipe" aria-hidden="true"><span class="portrait-grip">↔</span></span>
-    <input class="portrait-range" id="portraitRange" type="range" min="0" max="100" value="44" aria-label="Amount of archival image shown" aria-describedby="portrait-help" hidden>
    </div>
+   <input class="portrait-range" id="portraitRange" type="range" min="0" max="100" value="44" aria-label="Amount of archival image shown" aria-describedby="portrait-help" hidden>
    <div class="portrait-labels"><span>ESA/Hubble WFPC2 · 2013</span><span>coadd HDR restoration · 2026</span></div>
    <figcaption class="portrait-caption">Both images share the framing and scale of the coadd portrait. The archival release was registered to this view and is 705 × 696 pixels at its original sampling. The portraits use different Hubble cameras, exposures and filters. The diffraction crosses come from the telescope optics. <a href="https://esahubble.org/images/potw1346a/">ESA/Hubble &amp; NASA release</a> · <a href="assets/3c-273/research/portrait-alignment.json">Alignment check</a></figcaption>
   </figure>

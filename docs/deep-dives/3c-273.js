@@ -209,6 +209,58 @@ function updatePortrait() {
 }
 portraitRange.addEventListener("input", updatePortrait);
 updatePortrait();
+portraitFrame.dataset.interactive = "";
+
+function movePortrait(clientX) {
+  const { left, width } = portraitFrame.getBoundingClientRect();
+  portraitRange.value = Math.round(clamp01((clientX - left) / width) * 100);
+  updatePortrait();
+}
+
+portraitFrame.addEventListener("pointerdown", (event) => {
+  if (event.pointerType === "touch" || event.button !== 0) return;
+  portraitFrame.setPointerCapture(event.pointerId);
+  movePortrait(event.clientX);
+});
+portraitFrame.addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "touch" && portraitFrame.hasPointerCapture(event.pointerId)) movePortrait(event.clientX);
+});
+
+let portraitTouch;
+portraitFrame.addEventListener("touchstart", (event) => {
+  if (event.touches.length !== 1) {
+    portraitTouch = undefined;
+    return;
+  }
+  const { identifier, clientX, clientY } = event.touches[0];
+  portraitTouch = { identifier, clientX, clientY, axis: undefined };
+}, { passive: true });
+
+portraitFrame.addEventListener("touchmove", (event) => {
+  if (!portraitTouch || event.touches.length !== 1) return;
+  const { clientX, clientY } = event.touches[0];
+  if (!portraitTouch.axis) {
+    const dx = Math.abs(clientX - portraitTouch.clientX);
+    const dy = Math.abs(clientY - portraitTouch.clientY);
+    if (Math.max(dx, dy) < 5) return;
+    portraitTouch.axis = dx > dy ? "horizontal" : "vertical";
+  }
+  if (portraitTouch.axis === "horizontal") {
+    if (event.cancelable) event.preventDefault();
+    movePortrait(clientX);
+  }
+}, { passive: false });
+
+portraitFrame.addEventListener("touchend", (event) => {
+  if (!portraitTouch) return;
+  const ended = Array.from(event.changedTouches).find(
+    (touch) => touch.identifier === portraitTouch.identifier,
+  );
+  if (ended && !portraitTouch.axis) movePortrait(ended.clientX);
+  portraitTouch = undefined;
+}, { passive: true });
+portraitFrame.addEventListener("touchcancel", () => { portraitTouch = undefined; });
+
 
 const stage = byId("quasarStage");
 const optical = byId("layerHubble");
