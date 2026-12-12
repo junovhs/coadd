@@ -1,0 +1,139 @@
+{
+  "source_release": "https://esahubble.org/images/potw1346a/",
+  "old_native": [
+    705,
+    696
+  ],
+  "new_original": [
+    1404,
+    1392
+  ],
+  "orientation": "north up, east left; 159.6\u00b0 CCW",
+  "fit_sources": 23,
+  "method": "Robust affine fit on compact source stamps, then the same sky footprint via bicubic resampling. Registration measured on source stamps excluded from the fit and expressed in final panel pixels.",
+  "alignment": [
+    {
+      "panel": "01_side_by_side.png",
+      "check_sources": 7,
+      "rms_pixels": 0.227,
+      "max_pixels": 0.313,
+      "source_ids": [
+        131,
+        38,
+        82,
+        141,
+        142,
+        159,
+        213
+      ]
+    },
+    {
+      "panel": "03_jet_crop_comparison.png",
+      "check_sources": 2,
+      "rms_pixels": 0.485,
+      "max_pixels": 0.495,
+      "source_ids": [
+        141,
+        142
+      ]
+    },
+    {
+      "panel": "04_field_and_core_crops.png / galaxies",
+      "check_sources": 1,
+      "rms_pixels": 0.528,
+      "max_pixels": 0.528,
+      "source_ids": [
+        82
+      ]
+    },
+    {
+      "panel": "04_field_and_core_crops.png / core",
+      "check_sources": 3,
+      "rms_pixels": 0.526,
+      "max_pixels": 0.653,
+      "source_ids": [
+        82,
+        141,
+        142
+      ]
+    }
+  ],
+  "files": [
+    {
+      "filename": "01_side_by_side.png",
+      "dimensions": [
+        2160,
+        1080
+      ],
+      "bytes": 1558294,
+      "description": "Shared north-up sky field at a common angular scale."
+    },
+    {
+      "filename": "02_new_restoration_full.png",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "bytes": 1358741,
+      "description": "Unlabeled north-up restoration in full framing. Export grid is resampled from the original 1404 \u00d7 1392 presentation."
+    },
+    {
+      "filename": "03_jet_crop_comparison.png",
+      "dimensions": [
+        2160,
+        1080
+      ],
+      "bytes": 2222177,
+      "description": "Identical north-up crop around the large-scale optical jet."
+    },
+    {
+      "filename": "04_field_and_core_crops.png",
+      "dimensions": [
+        2160,
+        1080
+      ],
+      "bytes": 2504681,
+      "description": "Matched galaxy and core cutouts. Diffraction spikes at different angles reflect the instruments and orientations used."
+    },
+    {
+      "filename": "05_scale_and_vlba_context.png",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "bytes": 1445583,
+      "description": "North-up Hubble portrait with a same-orientation 15 GHz observation inset. Both jets extend southwest, with structure bending downstream."
+    }
+  ],
+  "rendered_png_alignment": [
+    {
+      "filename": "01_side_by_side.png",
+      "panel_row_start": 0,
+      "field_sources": 7,
+      "max_delta_pixels": 0.731,
+      "rms_delta_pixels": 0.457
+    },
+    {
+      "filename": "03_jet_crop_comparison.png",
+      "panel_row_start": 0,
+      "field_sources": 2,
+      "max_delta_pixels": 0.835,
+      "rms_delta_pixels": 0.659
+    },
+    {
+      "filename": "04_field_and_core_crops.png",
+      "panel_row_start": 0,
+      "field_sources": 1,
+      "max_delta_pixels": 0.097,
+      "rms_delta_pixels": 0.097
+    },
+    {
+      "filename": "04_field_and_core_crops.png",
+      "panel_row_start": 540,
+      "field_sources": 3,
+      "max_delta_pixels": 0.654,
+      "rms_delta_pixels": 0.533
+    }
+  ],
+  "rendered_png_method": "Normalized cross-correlation with subpixel peak fits on held-out field-source stamps in the final labeled sRGB PNGs. Bright core and jet knots were excluded from the precision claim."
+}

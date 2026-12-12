@@ -199,6 +199,17 @@ export function evaluateState(tSec, epochs) {
 }
 
 const byId = (id) => document.getElementById(id);
+const portraitRange = byId("portraitRange");
+const portraitFrame = byId("portraitFrame");
+portraitRange.hidden = false;
+function updatePortrait() {
+  const archivalPercent = portraitRange.value;
+  portraitFrame.style.setProperty("--wipe", archivalPercent + "%");
+  portraitRange.setAttribute("aria-valuetext", archivalPercent + "% archival image");
+}
+portraitRange.addEventListener("input", updatePortrait);
+updatePortrait();
+
 const stage = byId("quasarStage");
 const optical = byId("layerHubble");
 const radio = byId("layerVlba");
