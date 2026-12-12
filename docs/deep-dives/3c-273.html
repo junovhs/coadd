@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07080b">
 <title>3C 273 and its galaxy-sized jet, caught in motion · coadd</title>
 <meta name="description" content="Dive from a restored Hubble portrait of quasar 3C 273 into 30 years of real radio observations. Explore the jet, scrub 118 epochs, and download the images.">
-<meta property="og:image" content="https://coadd.strangesystems.dev/assets/plates/3c-273/viewer/hubble.webp">
+<meta property="og:image" content="https://coadd.strangesystems.dev/assets/plates/3c-273/viewer/coadd-portrait.webp">
 <link rel="stylesheet" href="../gs.css">
 <style>
 .quasar-stage {
@@ -335,7 +335,7 @@
  .portrait-compare h2 { margin: 0 0 .35rem; }
  .portrait-figure { margin: 0; }
  .portrait-compare p { margin: .55rem 0 .85rem; }
- .portrait-frame { --wipe: 44%; position: relative; aspect-ratio: 1; background: #090909; overflow: hidden; border-radius: .7rem; isolation: isolate; }
+ .portrait-frame { --wipe: 44%; position: relative; aspect-ratio: 1404 / 1392; background: #090909; overflow: hidden; border-radius: .7rem; isolation: isolate; }
  .portrait-frame img { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
  .portrait-classic { clip-path: inset(0 calc(100% - var(--wipe)) 0 0); }
  .portrait-wipe { position: absolute; left: var(--wipe); inset-block: 0; width: 2px; background: #f5b242; transform: translateX(-50%); pointer-events: none; }
@@ -372,15 +372,15 @@
   <p id="portrait-help">Drag to compare the original release with the new restoration. Look along the jet and around the quasar’s glare for faint galaxies. <a href="#film">Jump to the radio time-lapse</a></p>
   <figure class="portrait-figure">
    <div class="portrait-frame" id="portraitFrame">
-    <img src="assets/3c-273/viewer/hubble.webp" width="1320" height="1320" fetchpriority="high" alt="The coadd Hubble restoration of quasar 3C 273, with the outer jet and faint background galaxies.">
-    <img class="portrait-classic" src="assets/3c-273/viewer/wfpc2-comparison.webp" width="1320" height="1320" decoding="async" alt="The 2013 ESA/Hubble WFPC2 image of the same sky, registered to the new restoration.">
+    <img src="assets/3c-273/viewer/coadd-portrait.webp" width="1404" height="1392" fetchpriority="high" alt="The coadd Hubble restoration of quasar 3C 273, with the outer jet and faint background galaxies.">
+    <img class="portrait-classic" src="assets/3c-273/viewer/wfpc2-comparison.webp" width="1404" height="1392" decoding="async" alt="The 2013 ESA/Hubble WFPC2 image of the same sky, registered to the new restoration.">
     <span class="portrait-wipe" aria-hidden="true"><span class="portrait-grip">↔</span></span>
     <input class="portrait-range" id="portraitRange" type="range" min="0" max="100" value="44" aria-label="Amount of archival image shown" aria-describedby="portrait-help" hidden>
    </div>
    <div class="portrait-labels"><span>ESA/Hubble WFPC2 · 2013</span><span>coadd HDR restoration · 2026</span></div>
-   <figcaption class="portrait-caption">Same sky field, scale and orientation. The original is 705 × 696 pixels. The portraits use different Hubble cameras, exposures and filters. The diffraction crosses come from the telescope optics. <a href="https://esahubble.org/images/potw1346a/">ESA/Hubble &amp; NASA release</a> · <a href="assets/3c-273/research/portrait-alignment.json">Alignment check</a></figcaption>
+   <figcaption class="portrait-caption">Both images share the framing and scale of the coadd portrait. The archival release was registered to this view and is 705 × 696 pixels at its original sampling. The portraits use different Hubble cameras, exposures and filters. The diffraction crosses come from the telescope optics. <a href="https://esahubble.org/images/potw1346a/">ESA/Hubble &amp; NASA release</a> · <a href="assets/3c-273/research/portrait-alignment.json">Alignment check</a></figcaption>
   </figure>
-  <p class="jet-links"><a href="assets/3c-273/research/3c273-hubble-north-up.png" download>Download the new portrait</a><a href="#optical-color">How the HDR restoration was made</a></p>
+  <p class="jet-links"><a href="assets/3c-273/research/restored-cross-master.png" download>Download the new portrait</a><a href="#optical-color">How the HDR restoration was made</a></p>
  </section>
  <figure class="jet-film" id="film">
 <div class="quasar-stage" id="quasarStage" tabindex="0" role="group" aria-label="Zoomable view of 3C 273" aria-describedby="quasar-help">
@@ -483,7 +483,7 @@
 <article class="story-body">
  <section>
   <h2>From a galaxy-sized jet to its inner few hundred light-years</h2>
-  <p>In 1963, 3C 273 became the first quasar identified. It looks like a star, but it is the brilliant nucleus of a distant galaxy. Gas falling toward the black hole powers an accretion disk so bright that, placed 30 light-years away, the quasar would look as bright as the Sun from Earth. In the Hubble image, look down and right for the broken streak of light. The optical jet spans on the order of 100,000–200,000 projected light-years, comparable to the width of the Milky Way. The straight spikes across the quasar are instrumental, which is why the outer jet has its own label. <a href="https://science.nasa.gov/missions/hubble/nasas-hubble-gets-the-best-image-of-bright-quasar-3c-273/">Hubble study of the large-scale jet</a></p>
+  <p>In 1963, 3C 273 became the first quasar identified. It looks like a star, but it is the brilliant nucleus of a distant galaxy. Gas falling toward the black hole powers an accretion disk so bright that, placed 30 light-years away, the quasar would look as bright as the Sun from Earth. In the portrait, the broken streak of light points up and left. In the north-up radio viewer, it points down and right. The optical jet spans on the order of 100,000–200,000 projected light-years, comparable to the width of the Milky Way. The straight spikes across the quasar are instrumental, which is why the outer jet has its own label. <a href="https://science.nasa.gov/missions/hubble/nasas-hubble-gets-the-best-image-of-bright-quasar-3c-273/">Hubble study of the large-scale jet</a></p>
   <p>The reticle stays in the same place as the picture cuts to radio. North stays up and east stays left. The view narrows by about 2,700 times. The radio frame spans just 34 thousandths of an arcsecond. At this scale, the familiar direction of the jet is still there, but the outer optical jet lies far beyond the frame. The camera has effectively traded a view of the jet crossing its galaxy for a look at the first stretch we can follow in this radio sequence.</p>
  </section>
 
@@ -491,8 +491,8 @@
   <h2>Rebuilding the Hubble portrait</h2>
   <p>The challenge was to show the faint galaxies and knots in the outer jet without turning the quasar’s glare into a flat white patch. I went back to 26 calibrated exposures from the Hubble archive. The red and blue groups use ACS F850LP and F435W exposures from 2004, with both short and long integrations. The green group uses sixteen F606W exposures from 2014. The long frames bring up faint structure. The short frames give us valid measurements in parts of the glare where the long frames saturate. <a href="assets/3c-273/research/individual-hubble-exposures.json">Exposure-by-exposure record</a></p>
   <figure class="jet-sheet">
-   <a href="assets/3c-273/research/3c273-hubble-north-up.png"><img src="assets/3c-273/viewer/hubble.webp" width="1320" height="1320" loading="lazy" decoding="async" alt="The final Hubble restoration, with a warm quasar core, continuous pale diffraction spikes, and a thin optical jet pointing down and right."></a>
-   <figcaption>The final coadd restoration rotated north-up and east-left to match the radio view. <a href="assets/3c-273/research/3c273-hubble-north-up.png" download>Download north-up PNG</a> · <a href="assets/3c-273/research/restored-cross-master.png" download>Download the approved original framing</a>. Optical data from NASA, ESA and STScI via MAST.</figcaption>
+   <a href="assets/3c-273/research/restored-cross-master.png"><img src="assets/3c-273/viewer/coadd-portrait.webp" width="1404" height="1392" loading="lazy" decoding="async" alt="The final Hubble restoration, with a warm quasar core, continuous pale diffraction spikes, and a thin optical jet pointing up and left."></a>
+   <figcaption>The final coadd restoration in its original framing. <a href="assets/3c-273/research/restored-cross-master.png" download>Download portrait PNG</a> · <a href="assets/3c-273/research/3c273-hubble-north-up.png" download>Download the north-up version from the radio viewer</a>. Optical data from NASA, ESA and STScI via MAST.</figcaption>
   </figure>
   <p>Reviewing one filter at a time made the problem visible. The same sky lands on the same coordinates, but the telescope’s diffraction spikes come in at different angles across the observations. In a straightforward RGB stack, a spike that dominates one band can become a bright pink or green line. The blue frames also show a set of arcs offset from the core, consistent with internal reflections. Those patterns belong to the optics. The broken chain farther out is the quasar’s optical jet. <a href="https://hst-docs.stsci.edu/acsdhb/chapter-4-acs-data-processing-considerations/4-5-image-anomalies">Hubble ACS imaging artifacts</a></p>
   <figure class="jet-sheet">
