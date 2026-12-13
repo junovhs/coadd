@@ -55,7 +55,32 @@ def blue_amber(paths):
         ).clip(0, 255)
 
 
-def match(frames, patch, colors=None):
+def integrate(colors, patch):
+    """Match the spatially varying background once, preserving each measured visit."""
+    ref = np.median(colors, axis=0)
+
+    def low(image):
+        small = cv2.resize(image, (96, 96), interpolation=cv2.INTER_AREA)
+        return cv2.resize(
+            cv2.GaussianBlur(small, (0, 0), 7),
+            (768, 768),
+            interpolation=cv2.INTER_CUBIC,
+        )
+
+    # Keep the broad illumination of the wide field. Use the same correction
+    # at each date so the pulsar and moving wisps never drive the grade.
+    delta = low(patch.astype("f4") - ref)
+    y, x = np.mgrid[:768, :768].astype("f4") - 383.5
+    radius = (abs(x) ** 4 + abs(y) ** 4) ** 0.25
+    weight = (0.5 + 0.5 * np.cos(np.pi * np.clip((radius - 209) / 171, 0, 1)))[
+        :, :, None
+    ]
+    return [
+        np.clip(patch + weight * (frame + delta - patch), 0, 255) for frame in colors
+    ]
+
+
+def match(frames, patch):
     """Fixed black level and gains. Only the quiet annulus determines each fit."""
     y, x = np.mgrid[:768, :768]
     r = np.hypot(x - 383.5, y - 383.5) / 384
@@ -85,14 +110,10 @@ def match(frames, patch, colors=None):
     rgb = np.array([fit(ref, c) for c in patch.transpose(2, 0, 1)])
     alpha = (0.5 + 0.5 * np.cos(np.pi * np.clip((r - 0.70) / 0.30, 0, 1))).astype("f4")
     result = []
-    for index, f in enumerate(frames):
+    for f in frames:
         gain, offset = fit(f, ref)
         intensity = f * gain + offset
         color = intensity[:, :, None] * rgb[:, 0] + rgb[:, 1]
-        if colors is not None:
-            # Retain the full reference palette inside, grading into the
-            # ring-matched hero at the feather boundary.
-            color = color + (colors[index] - color) * alpha[:, :, None]
         result.append(np.clip(color, 0, 255) * alpha[:, :, None])
     return result, alpha
 
@@ -173,10 +194,13 @@ def prepare(args):
     )
     if frames.shape != (10, 768, 768) or not np.isfinite(frames).all():
         raise ValueError("Invalid ACS stack")
-    colors = None
+    patch = sample(hero, 40.32, 420, 768).astype("f4")
     if args.blue_amber:
         colors = list(blue_amber(args.epochs / (row["file"] + ".fits") for row in rows))
-    core, alpha = match(frames, sample(hero, 40.32, 420, 768), colors)
+        core = [c - patch for c in integrate(colors, patch)]
+        alpha = np.zeros((768, 768), "f4")
+    else:
+        core, alpha = match(frames, patch)
     # One spatial transform for the entire sequence. Only the core and date change.
     base = sample(hero, SPAN, 420, SIZE)
     a = sample(alpha, SPAN, 40.32, SIZE, cv2.BORDER_CONSTANT)[:, :, None]
@@ -187,7 +211,8 @@ def prepare(args):
     def composite(k):
         rgb = sample(core[k], SPAN, 40.32, SIZE, cv2.BORDER_CONSTANT)
         frame = np.rint(background + rgb).clip(0, 255).astype("uint8")
-        return hud(Image.fromarray(frame), dates[k], args.font)
+        image = Image.fromarray(frame)
+        return hud(image, dates[k], args.font) if args.hud else image
 
     def render(i):
         return composite(epoch_index(i))
@@ -276,6 +301,7 @@ if __name__ == "__main__":
         action="store_true",
         help="Keep ACS two-band color in the core and match the hero at the edge",
     )
+    p.add_argument("--hud", action="store_true", help="Add title and date graphics")
     p.add_argument("--check-only", action="store_true")
     args = p.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
