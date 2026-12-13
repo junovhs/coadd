@@ -16,7 +16,7 @@ ORIGIN = "https://coadd.strangesystems.dev"
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "i": "http://www.google.com/schemas/sitemap-image/1.1"}
 LIMITS = re.compile(r"\b(noindex|noarchive|nocache|nosnippet)\b", re.I)
 PLATES = (
-    "/3c-273", "/m42", "/galactic-center", "/mrc-0600-399", "/ngc-6365",
+    "/crab", "/3c-273", "/m42", "/galactic-center", "/mrc-0600-399", "/ngc-6365",
     "/abell-3376", "/eso-300-014", "/loki-patera", "/wisea-j060207",
 )
 

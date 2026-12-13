@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crab Nebula · 80 days of ripples in Hubble images · coadd</title>
+<meta name="description" content="Zoom into an 8,000-pixel Crab Nebula portrait, scrub ten Hubble observations of the pulsar wind, and download the blue and gold scene as a wallpaper or GIF.">
+<meta property="og:image" content="https://coadd.strangesystems.dev/assets/plates/crab/portrait.webp">
+<link rel="stylesheet" href="../gs.css">
+<link rel="stylesheet" href="assets/crab/viewer.css">
+<script defer src="vendor/openseadragon-6.1.1.min.js"></script>
+<script defer src="crab.js"></script>
+</head>
+<body class="gs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="mast-inner"><a class="wordmark" href="../index.html">coadd</a><nav aria-label="Primary"><a href="../case-studies.html">Spotlights</a></nav></div></header>
+<main id="main">
+<section id="tour" aria-label="Interactive Crab Nebula">
+ <div class="crab-intro">
+  <div class="tag">M1 &nbsp; / &nbsp; 6,500 light-years away</div>
+  <h1>Crab Nebula</h1>
+  <p>A neutron star spins 30 times a second. Watch 80 days of ripples spread through the wreckage of a supernova.</p>
+  <nav><a href="#film">Watch film</a><a href="#downloads">Wallpapers &amp; GIFs</a><a href="#story">How we made it</a></nav>
+ </div>
+ <div id="stage">
+  <div id="sky">
+   <img src="assets/crab/portrait.webp" alt="Crab Nebula (M1) with arcs of blue light around the central pulsar and a tangled gold shell" fetchpriority="high" width="1600" height="1600">
+   <div id="map" aria-label="Zoomable nebula. Drag to pan or pinch to zoom."></div>
+   <div id="tools">
+    <button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button><button id="expand" aria-label="Expand viewer" aria-pressed="false">⛶</button>
+   </div>
+   <div id="scale"><span></span> <b></b></div>
+  </div>
+  <div id="clock">
+   <button id="play">▶ Play</button>
+   <button id="prev" aria-label="Previous observation">‹</button>
+   <input id="time" type="range" min="0" max="9" value="0" aria-label="Hubble observation">
+   <button id="next" aria-label="Next observation">›</button>
+   <time id="date">Sep 6, 2005</time>
+  </div>
+ </div>
+ <div id="guide">
+  <div class="tag">Explore the image</div>
+  <div id="stops">
+   <button aria-pressed="true">Full field</button><button>Moving wisps</button><button>Pulsar</button>
+   <button>Golden arch</button><button>Bright ridge</button><button>Southern fork</button>
+  </div>
+  <p id="hint" aria-live="polite">Drag to pan or pinch to zoom. Choose Moving wisps to fly into the center and play the ten Hubble visits.</p>
+ </div>
+</section>
+<noscript>Enable JavaScript for the tour. The film and downloads work without it.</noscript>
+<section id="film" class="split">
+ <video controls playsinline preload="none" poster="assets/crab/visit-0.webp" src="assets/crab/crab.mp4" aria-label="Silent time-lapse from the whole remnant to the pulsar and its rippling wisps"></video>
+ <div>
+  <div class="tag">The film &nbsp; / &nbsp; September–November 2005</div>
+  <h2>Keep your eye on the stars</h2>
+  <p>Find the two bright points near the center. Just above and to their right, a curved streak of light pulls away. Another forms behind it. The stars hold still as the arcs change shape.</p>
+  <p>The camera moves smoothly at 60 frames per second. Hubble gave us ten moments. We hold each for equal time, even though the gaps between visits vary. A brief dissolve takes November 25 back to September 6 on repeat.</p>
+  <a href="assets/crab/crab.mp4" download>Download the film ↓</a> · MP4, 12 MB
+ </div>
+</section>
+<section id="downloads">
+ <div class="tag">Downloads &nbsp; / &nbsp; Blue and gold</div>
+ <h2>Take the whole sky with you</h2>
+ <p>Square JPEG wallpapers show the entire field on September 6 in the core, with the later mosaic around it. Choose Fit on your device to keep the outer stars in view.</p>
+ <div class="files">
+  <a data-size="full" download href="assets/crab/crab-8000.jpg">8,000 × 8,000 <small>JPEG · 17 MB ↓</small></a>
+  <a data-size="4k" download href="assets/crab/crab-4096.jpg">4,096 × 4,096 <small>JPEG · 4.6 MB ↓</small></a>
+  <a download href="assets/crab/crab-2160.jpg">2,160 × 2,160 <small>JPEG · 1.4 MB ↓</small></a>
+  <a download href="assets/crab/crab-1440.jpg">1,440 × 1,440 <small>JPEG · 668 KB ↓</small></a>
+ </div>
+ <p>The full-resolution GIF keeps the camera still for all ten dates. Its reduced palette can show banding, and decoding 64 million pixels per frame takes substantial memory. Try the close-up on a phone.</p>
+ <div class="files">
+  <a download href="assets/crab/crab-8000.gif">Full scene · 8,000 × 8,000 <small>GIF · 25.4 MB ↓</small></a>
+  <a download href="assets/crab/closeup.gif">Close-up · 720 × 720 <small>GIF · 2.8 MB ↓</small></a>
+ </div>
+</section>
+<article id="story">
+ <div class="tag">Field notes &nbsp; / &nbsp; Spencer Nunamaker</div>
+ <h2>How we found motion in the Crab</h2>
+ <p>In 1054, observers on Earth saw a new star in Taurus, bright enough to see in daylight. Its light had traveled for roughly 6,500 years. Today the debris stretches about 11 light-years across. In the middle of all that light, the surviving core of the star is only about 20 kilometers wide.</p>
+ <p>The Crab pulsar, PSR B0531+21, turns about 30 times a second. As it slows, it feeds energy into a wind of particles, including electrons and their antimatter partners, positrons. When those particles curve through magnetic fields, they emit <a href="https://science.nasa.gov/asset/webb/crab-nebula-nircam-and-miri-image/">synchrotron light</a>. That’s the glow we’ve colored blue.</p>
+ <p>Deep inside the shell, pressure from the surrounding nebula slows the wind abruptly at a shock. Bright arcs called wisps form in this turbulent region. <a href="https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-pulsars/">Hubble observations</a> show some moving at about half the speed of light. At that rate a pattern would travel roughly 6,900 Earth–Sun distances in 80 days. Neptune’s whole orbit spans about 60.</p>
+ <p>That speed comes from earlier research. Here we see a shifting pattern of light. We can’t follow individual particles or tell electrons from positrons by looking at the colors.</p>
+ <h3>A wide field with room for the faint edges</h3>
+ <p>We began with 21 Canada–France–Hawaii Telescope exposures. They reach all four corners, so we could keep the faint outskirts against real sky. Hubble resolves thin folds in the glowing gas. Webb adds infrared structure in the same field, including dust. The gold follows bright filaments in this mix. No single color identifies one chemical element.</p>
+ <aside>
+  <strong>45 archive products on one grid</strong>
+  <p><a href="https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/en/cfht/">CFHT MegaCam · 19AD84</a> · 2019<br>Seven exposures each in u, g and r.</p>
+  <p><a href="https://arxiv.org/abs/2512.11103">Hubble WFC3/UVIS · 17500</a> · 2024<br>Six fields each in F502N, F631N and F673N.</p>
+  <p><a href="https://www.stsci.edu/jwst/science-execution/program-information?id=1714">Webb · 1714</a> · 2022–23<br>NIRCam F162M and F480M, plus MIRI F560W, F1130W, F1800W and F2100W.</p>
+ </aside>
+ <p>We used the sky coordinates in each file to place every layer on a north-up, east-left grid centered on the pulsar. Its 8,000 pixels span seven arcminutes, or 0.0525 arcseconds per pixel. The instruments resolve different amounts of detail. We matched background levels where fields overlap, weighted valid pixels and eased in the sharper layers as coverage allowed.</p>
+ <figure><img loading="lazy" src="assets/crab/cleanup.webp" alt="Diagonal tracks of bright speckles across the original Hubble mosaic at left and the corrected area at right"><figcaption>One clue in the first grade was a string of bright specks cutting diagonally across the gas. The exposure maps showed strips where only one image contributed.</figcaption></figure>
+ <p>We checked those spikes against other filters and favored overlapping exposures where possible. For isolated defects without another measurement we used nearby pixels in the same filter for display. That can suppress faint detail too, so we kept the original science files separate.</p>
+ <h3>Four images make one visit</h3>
+ <p>The whole portrait spans years. To see the wind move over weeks, we went back to <a href="https://arxiv.org/abs/1305.6824">Hubble ACS program 10526</a>. Ten visits shared nearly the same camera orientation. Each gave us a medium-band image and three views through polarizers turned to different angles.</p>
+ <p>Polarizers pass different fractions of the light. Using the <a href="https://hst-docs.stsci.edu/acsdhb/chapter-5-acs-data-analysis/5-3-polarimetry">ACS calibration</a>, we corrected for their different throughputs and combined all three into a measure of total intensity called Stokes I. That gave us a second band for every date.</p>
+ <aside><strong>Alignment and color</strong>
+ <p>We registered F550M and F606W POL0V, POL60V and POL120V to the first F550M visit using field stars. Across the combined frames, seven stars gave an RMS scatter of 0.027–0.064 output pixels relative to their median positions. Individual filter fits vary more. The pulsar itself saturates.</p>
+ <p>F550M supplies the cool continuum. Subtracting a scaled estimate of that continuum from F606W intensity brings out warmer features. The same color mapping applies across the sequence.</p>
+ <a href="assets/crab/visits.csv" download>Visit times in UTC and alignment checks ↓ CSV</a></aside>
+ <h3>Making the join disappear</h3>
+ <p>The moving square is only 768 pixels across, just under a tenth of the portrait’s width. A larger crop left gaps on some dates. The first time we set the close-up into the larger field, the darker center looked like a hole punched in the nebula.</p>
+ <p>We used the median of the ten visits to compare broad differences in brightness and color with the surrounding field. One smooth correction carries through every date, so a wisp can brighten without changing the exposure of the whole frame. A tapered edge blends the outer part of the 40.32-arcsecond patch into the portrait.</p>
+ <p>The result is a timeline inside a still picture. Only the central patch changes. The viewer and full-scene GIF step directly between visits, including the reset. We used no AI upscaling or generated in-between observations. For measurements, go back to the archive data.</p>
+ <p><a href="#tour">Return to the pulsar ↑</a> &nbsp; · &nbsp; <a href="https://github.com/junovhs/coadd/blob/main/scripts/crab_workflow.md">Processing workflow</a> &nbsp; · &nbsp; <a href="https://github.com/junovhs/coadd/blob/main/scripts/build_crab_web.py">Viewer assets</a></p>
+ <p class="credit-line">Image processing and animation by Spencer Nunamaker with coadd. Observations from CFHT/MegaCam via CADC, NASA/ESA Hubble and NASA/ESA/CSA Webb via <a href="https://mast.stsci.edu/">MAST</a> at STScI.</p>
+</article>
+</main>
+<footer class="foot"><div class="foot-inner"><a href="../case-studies.html">More spotlights</a></div></footer>
+</body>
+</html>

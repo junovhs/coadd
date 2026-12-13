@@ -54,6 +54,7 @@ CARD = re.compile(r'<a class="work(?: wide)?" href="deep-dives/([a-z0-9-]+)\.htm
 ASSET_URL = re.compile(r"""(["'`])(?:deep-dives/|\./)?assets/""")
 PAGE_METADATA = re.compile(r'<title>.*?</title>|<meta (?:name="(?:description|robots|twitter:[^"]+)"|property="og:[^"]+")[^>]*>|<link rel="canonical"[^>]*>', re.S)
 PLATE_SOURCES = {
+    "crab": ("Crab Nebula (M1)", "CFHT MegaCam, Hubble ACS and WFC3, Webb NIRCam and MIRI", "PSR B0531+21, synchrotron wisps, pulsar wind, 2005 time-lapse"),
     "3c-273": ("Quasar 3C 273 (1226+023, J1229+0203)", "NRAO VLBA and Hubble ACS/WFC", "MOJAVE, 15 GHz, F606W, relativistic jet, 1995–2026 time-lapse"),
     "orion-nebula": ("Orion Nebula (M42, NGC 1976)", "Roman WFI and Hubble ACS", "optical, near-infrared, H-alpha, Herbig–Haro objects"),
     "galactic-center": ("Milky Way Galactic Center (Sagittarius A region)", "MeerKAT, Chandra, SOFIA HAWC+ and Pan-STARRS1", "radio, X-rays, far-infrared, optical"),
