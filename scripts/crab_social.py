@@ -25,22 +25,16 @@ PASS = STEP * 10
 RETURN = DIVE + 4 * PASS
 HOLD = RETURN + 90
 TOTAL = HOLD + 90
+MUTED = "#949BA6"
+DATE_COLOR = "#CFD4DC"
 BEATS = (
     (
-        "CRAB NEBULA · 6,500 LIGHT-YEARS AWAY",
-        "Wreckage of a star that exploded in 1054 AD",
-        "11 light-years wide · CFHT, Hubble & Webb HDR",
+        "CRAB NEBULA · 6,500 LY",
+        "Exploded in 1054 AD",
+        "11 ly wide · CFHT, Hubble & Webb",
     ),
-    (
-        "80 DAYS OF REAL HUBBLE OBSERVATIONS",
-        "Waves of electrons & antimatter ripple outward",
-        "Moving at half the speed of light (~0.5 c)",
-    ),
-    (
-        "THE SCALE OF EACH WAVE",
-        "Every ripple dwarfs our entire Solar System",
-        "20-km neutron star spinning 30× per second",
-    ),
+    ("HUBBLE · 80 DAYS", "Antimatter shockwaves", "Half the speed of light (~0.5 c)"),
+    ("RIPPLE SCALE", "Dwarfs our Solar System", "20-km star spinning 30×/sec"),
 )
 FONT = Path("/usr/share/fonts/opentype/inter")
 DISPLAY = Path.home() / "crab/InterDisplay-Bold.ttf"
@@ -76,13 +70,9 @@ def corners(d, x, y, r):
 
 
 def story(i):
-    # One header layer at a time, with an entirely clear frame at each cut.
-    for cut, old, new in [(DIVE, 0, 1), (DIVE + 2 * PASS, 1, 2), (RETURN, 2, 0)]:
-        if i < cut:
-            return old, ease((cut - i) / 10)
-        if i < cut + 10:
-            return new, ease((i - cut) / 10)
-    return 0, 1.0
+    if i < DIVE or i >= RETURN:
+        return 0
+    return 1 if i < DIVE + 2 * PASS else 2
 
 
 def shot(i):
@@ -106,21 +96,9 @@ def wrap(i):
 
 def card(d, beat):
     kicker, title, sub = BEATS[beat]
-    words = title.split()
-    split = (5, 4, 3)[beat]
-    lines = (" ".join(words[:split]), " ".join(words[split:]))
-    width = max(
-        face("Medium", 39).getlength(sub),
-        face("SemiBold", 31).getlength(kicker) + len(kicker) * 1.1,
-        *(face("Bold", 58).getlength(line) for line in lines),
-    )
-    assert width + 90 < S - 30
-    d.rectangle((38, 30, 90 + width, 266), fill=BLACK)
-    d.rectangle((38, 30, 43, 266), fill=GOLD)
-    text(d, 65, 73, kicker, 31, GOLD, "SemiBold", 1.1)
-    for j, line in enumerate(lines):
-        text(d, 64, 136 + 59 * j, line, 58)
-    text(d, 65, 241, sub, 39, SILVER, "Medium")
+    text(d, 26, 40, kicker, 31, GOLD, "SemiBold", 1.1)
+    text(d, 24, 101, title, 58)
+    text(d, 25, 150, sub, 39, SILVER, "Medium")
 
 
 def guide(d):
@@ -151,35 +129,32 @@ def paint(img, art, opacity=1):
 
 
 def timeline(d, k, dates, span):
-    d.rectangle((0, 850, S - 1, S - 1), fill=BLACK)
-    x = 45
+    d.rectangle((0, 917, S - 1, S - 1), fill=BLACK)
+    x = 40
     width = round(S * 206264.806 / 6500 / (span * 0.0525) / 4)
-    d.line((x, 909, x + width, 909), fill=WHITE, width=4)
+    d.line((x, 961, x + width, 961), fill=MUTED, width=3)
     for u in (x, x + width):
-        d.line((u, 897, u, 921), fill=WHITE, width=4)
-    text(d, x + width + 25, 901, "0.25 LIGHT-YEAR", 32, WHITE, "SemiBold")
-    text(d, x + width + 25, 939, "(~250 SOLAR SYSTEMS)", 31, SILVER, "SemiBold")
+        d.line((u, 951, u, 971), fill=MUTED, width=3)
+    text(d, x + width + 20, 972, "0.25 LY / ~250 SOLAR SYSTEMS", 31, MUTED, "Medium")
     d.text(
-        (1035, 924),
+        (S - x, 975),
         dates[k].isoformat(),
-        font=face("Bold", 43),
+        font=face("Medium", 41),
         anchor="rs",
-        fill=WHITE,
+        fill=DATE_COLOR,
     )
     pts = [x + round((S - 2 * x) * (v - dates[0]).days / 80) for v in dates]
-    d.line((x, 977, S - x, 977), fill="#697688", width=4)
-    d.line((x, 977, pts[k], 977), fill=GOLD, width=5)
+    d.line((x, 1002, S - x, 1002), fill="#404750", width=2)
+    d.line((x, 1002, pts[k], 1002), fill="#BD8F48", width=2)
     for j, u in enumerate(pts):
-        r = 12 if j == k else 5
-        d.ellipse((u - r, 977 - r, u + r, 977 + r), fill=GOLD if j <= k else SILVER)
+        r = 7 if j == k else 3
+        d.ellipse((u - r, 1002 - r, u + r, 1002 + r), fill=GOLD if j == k else MUTED)
     for xpos, anchor, label in (
         (x, "ls", "SEP 6"),
-        (540, "ms", "2005 / 10 OBSERVATIONS / 80 DAYS"),
+        (540, "ms", "10 FRAMES · 80 DAYS"),
         (S - x, "rs", "NOV 25"),
     ):
-        d.text(
-            (xpos, 1043), label, font=face("SemiBold", 31), anchor=anchor, fill=WHITE
-        )
+        d.text((xpos, 1053), label, font=face("Medium", 31), anchor=anchor, fill=MUTED)
 
 
 def prepare(root):
@@ -202,6 +177,10 @@ def prepare(root):
         return Image.fromarray(sample(base, 52 / 0.0525, S))
 
     headers = [artwork(card, b) for b in range(3)]
+    # A single opaque backing stays put while the type swaps at beat boundaries.
+    width = max(x + layer.width for layer, (x, _) in headers) + 22
+    backing = Image.new("RGB", (width, 172), BLACK)
+    backing.paste(GOLD, (0, 0, 6, backing.height))
     labels = [artwork(timeline, k, dates, 52 / 0.0525) for k in range(10)]
     pointer = artwork(guide)
 
@@ -229,8 +208,8 @@ def prepare(root):
         else:
             img = Image.blend(camera(9, u), camera(0, u), mix)
 
-        beat, opacity = story(i)
-        paint(img, headers[beat], opacity)
+        img.paste(backing, (0, 0))
+        paint(img, headers[story(i)])
         if DIVE <= i < RETURN:
             paint(img, labels[k])
             paint(img, pointer, ease((i - DIVE) / 12) * ease((RETURN - i) / 12))
@@ -253,7 +232,7 @@ def main():
             render(i).resize((393, 393), Image.Resampling.LANCZOS),
             (j % 3 * 393, j // 3 * 393),
         )
-    sheet.save(out / "social_v3_check.png")
+    sheet.save(out / "social_v4_check.png")
     if args.check_only:
         return
     with sp.Popen(
@@ -290,7 +269,7 @@ def main():
             "bt709",
             "-movflags",
             "+faststart",
-            out / "Crab_social_v3_60fps.mp4",
+            out / "Crab_social_v4_60fps.mp4",
         ],
         stdin=sp.PIPE,
     ) as p:
