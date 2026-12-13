@@ -9,15 +9,38 @@ from functools import lru_cache
 from pathlib import Path
 
 import cv2
+import numpy as np
 from crab_camera import load, sample
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 S = 1080
 FPS = 60
 GOLD = "#f5b242"
 WHITE = "#ffffff"
 SILVER = "#c6ced8"
-BLACK = "#000000"
+DIVE = 150
+STEP = 9  # 60/9 = 6.67 visits/s, exactly 1.5 seconds per pass
+PASS = STEP * 10
+RETURN = DIVE + 4 * PASS
+HOLD = RETURN + 90
+TOTAL = HOLD + 90
+BEATS = (
+    (
+        "CRAB NEBULA · 6,500 LIGHT-YEARS AWAY",
+        "Wreckage of a star that exploded in 1054 AD",
+        "11 light-years wide · CFHT, Hubble & Webb HDR",
+    ),
+    (
+        "80 DAYS OF REAL HUBBLE OBSERVATIONS",
+        "Waves of electrons & antimatter ripple outward",
+        "Moving at half the speed of light (~0.5 c)",
+    ),
+    (
+        "THE SCALE OF EACH WAVE",
+        "Every ripple dwarfs our entire Solar System",
+        "20-km neutron star spinning 30× per second",
+    ),
+)
 FONT = Path("/usr/share/fonts/opentype/inter")
 DISPLAY = Path.home() / "crab/InterDisplay-Bold.ttf"
 
@@ -51,93 +74,90 @@ def corners(d, x, y, r):
             d.line([(u - 16 * a, v), (u, v), (u, v - 16 * b)], fill=GOLD, width=3)
 
 
-def card(d, wide):
-    kicker, title, sub = (
-        (
-            "M1  ·  6,500 LIGHT-YEARS AWAY",
-            "Inside the Crab Nebula",
-            "80 days of motion in 10 Hubble images",
-        )
-        if wide
-        else (
-            "CRAB NEBULA  ·  HUBBLE ACS",
-            "Wisps race away from the pulsar",
-            "They travel at roughly half the speed of light.",
-        )
-    )
-    width = max(face("Bold", 43).getlength(title), face("Medium", 25).getlength(sub))
-    d.rectangle((44, 34, 86 + width, 173), fill=BLACK)
+def story(i):
+    # One header layer at a time, with an entirely clear frame at each cut.
+    for cut, old, new in [(DIVE, 0, 1), (DIVE + 2 * PASS, 1, 2), (RETURN, 2, 0)]:
+        if i < cut:
+            return old, ease((cut - i) / 10)
+        if i < cut + 10:
+            return new, ease((i - cut) / 10)
+    return 0, 1.0
+
+
+def shot(i):
+    if i < DIVE:
+        return 0, ease((i / FPS - 0.52) / 1.73)
+    if i < RETURN:
+        return ((i - DIVE) // STEP) % 10, 1.0
+    if i < HOLD:
+        return 9, 1 - ease((i - RETURN) / 90)
+    return 0, 0.0
+
+
+def card(d, beat):
+    kicker, title, sub = BEATS[beat]
     d.rectangle((44, 34, 47, 173), fill=GOLD)
     text(d, 68, 64, kicker, 18, GOLD, "SemiBold", 2.5)
     text(d, 67, 114, title, 43)
     text(d, 68, 153, sub, 25, SILVER, "Medium")
 
 
-def opening(img, t, span, core):
-    # The inset comes from the same observation as the wide image.
-    a = 1 - ease((t - 1.08) / 0.32)
-    if a <= 0:
-        return
-    overlay = img.copy()
-    d = ImageDraw.Draw(overlay)
-    r = round(384 * S / span)
-    corners(d, 540, 540, r)
-    x, y = 758, 218
-    d.line([(540 + r, 540 - r), (700, 380), (x, 380)], fill=WHITE, width=2)
-    d.rectangle((x, y, x + 275, y + 328), fill=BLACK)
-    zoom = Image.fromarray(core).resize((263, 263), Image.Resampling.LANCZOS)
-    overlay.paste(zoom, (x + 6, y + 6))
-    corners(d, x + 137, y + 137, 136)
-    text(d, x + 18, y + 309, "PULSAR WIND", 18, GOLD, "SemiBold", 2)
-    text(d, x + 210, y + 309, "40″", 23)
-    img.paste(Image.blend(img, overlay, a))
+def guide(d):
+    corners(d, 540, 540, 32)
+    d.line([(508, 572), (365, 715), (310, 715)], fill=WHITE, width=3)
+    d.rectangle((48, 672, 51, 761), fill=GOLD)
+    text(d, 65, 709, "Pulsar", 31)
+    text(d, 65, 742, "Spinning neutron star", 21, SILVER, "Medium")
 
 
-def guide(img, t, loop):
-    if loop == 2:
+def credit(d):
+    text(d, 60, 1013, "CFHT  /  HUBBLE  /  WEBB", 20, SILVER, "SemiBold", 2)
+
+
+def shadowed(draw, *args):
+    layer = Image.new("RGBA", (S, S))
+    draw(ImageDraw.Draw(layer), *args)
+    bounds = layer.getbbox()
+    x0, y0, x1, y1 = bounds
+    x0, y0 = max(0, x0 - 24), max(0, y0 - 24)
+    layer = layer.crop((x0, y0, min(S, x1 + 24), min(S, y1 + 24)))
+    alpha = layer.getchannel("A")
+    shadow = Image.new("RGBA", layer.size)
+    shadow.putalpha(
+        alpha.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(4))
+    )
+    stack = Image.new("RGBA", layer.size)
+    stack.alpha_composite(shadow, (0, 3))
+    stack.alpha_composite(layer)
+    return stack, (x0, y0)
+
+
+def paint(img, art, opacity=1):
+    if opacity <= 0:
         return
-    a = ease(t / 0.18) * (1 - ease((t - 1.95) / 0.36))
-    if a <= 0:
-        return
-    overlay = img.copy()
-    d = ImageDraw.Draw(overlay)
-    # Let the targeting brackets settle before the next recorded date.
-    slide = round(22 * (1 - a))
-    if loop == 0:
-        corners(d, 540, 540, 32 + slide)
-        x, y = 48, 672 + slide
-        d.line(
-            [(508 - slide, 572 + slide), (365, y + 43), (x + 262, y + 43)],
-            fill=WHITE,
-            width=3,
-        )
-        d.rectangle((x, y, x + 262, y + 89), fill=BLACK)
-        d.rectangle((x, y, x + 3, y + 89), fill=GOLD)
-        text(d, x + 17, y + 37, "Pulsar", 31)
-        text(d, x + 17, y + 70, "Spinning neutron star", 21, SILVER, "Medium")
-    else:
-        # Enclose a fixed sky region. The magnifier uses this same date.
-        x, y = 762, 225 + slide
-        region = (590, 395, 720, 525)
-        zoom = img.crop(region).resize((260, 260), Image.Resampling.LANCZOS)
-        corners(d, 655, 460, 65)
-        d.line([(720, 395), (748, 367), (x, 367)], fill=WHITE, width=3)
-        d.rectangle((x, y, x + 272, y + 324), fill=BLACK)
-        overlay.paste(zoom, (x + 6, y + 6))
-        corners(d, x + 136, y + 136, 135)
-        text(d, x + 17, y + 307, "MOVING WISPS", 18, GOLD, "SemiBold", 2)
-        text(d, x + 213, y + 307, "2×", 24)
-    img.paste(Image.blend(img, overlay, a))
+    layer, xy = art
+    mask = layer.getchannel("A")
+    if opacity < 1:
+        mask = mask.point(lambda a: a * opacity)
+    img.paste(layer, xy, mask)
 
 
 def timeline(d, k, dates, span):
-    d.rectangle((0, 918, 1079, 1079), fill=BLACK)
     x = 48
     width = round(S * 206264.806 / 6500 / (span * 0.0525) / 4)
     d.line((x, 959, x + width, 959), fill=WHITE, width=3)
     for u in (x, x + width):
         d.line((u, 951, u, 966), fill=WHITE, width=3)
-    text(d, x + width + 18, 966, "0.25 LIGHT-YEAR", 18, SILVER, "SemiBold", 1.5)
+    text(
+        d,
+        x + width + 18,
+        966,
+        "0.25 LIGHT-YEAR (~250 SOLAR SYSTEMS)",
+        18,
+        SILVER,
+        "SemiBold",
+        1.5,
+    )
     text(d, 841, 970, dates[k].isoformat(), 34)
     d.line((48, 1001, 1032, 1001), fill="#626c79", width=3)
     pts = [48 + round(984 * (v - dates[0]).days / 80) for v in dates]
@@ -175,10 +195,20 @@ def prepare(root):
         base[3616:4384, 3616:4384] = crops[k]
         return Image.fromarray(sample(base, 52 / 0.0525, S))
 
+    headers = [shadowed(card, b) for b in range(3)]
+    labels = [shadowed(timeline, k, dates, 52 / 0.0525) for k in range(10)]
+    pointer = shadowed(guide)
+    instruments = shadowed(credit)
+    y = np.arange(S)
+    darkness = 0.53 * np.exp(-((y / 164) ** 2)) + 0.61 * np.exp(
+        -(((S - 1 - y) / 151) ** 2)
+    )
+    vignette = Image.fromarray(
+        np.repeat(np.rint(255 * darkness).astype("uint8")[:, None], S, axis=1)
+    )
+
     def render(i):
-        t = i / FPS
-        k = i // 15 % 10
-        u = ease((t - 0.52) / 1.73)
+        k, u = shot(i)
         span = 8000 * (52 / 420) ** u
         if u < 1:
             lod = max(0, math.log2(span / S))
@@ -192,22 +222,13 @@ def prepare(root):
             img = Image.fromarray(frame)
         else:
             img = close(k).copy()
-        d = ImageDraw.Draw(img)
-        if i < 150:
-            opening(img, t, span, crops[k])
-            card(d, True)
-            if t < 1.32:
-                footer = img.copy()
-                fd = ImageDraw.Draw(footer)
-                fd.rectangle((44, 971, 396, 1037), fill=BLACK)
-                text(
-                    fd, 60, 1013, "CFHT  /  HUBBLE  /  WEBB", 20, SILVER, "SemiBold", 2
-                )
-                img.paste(Image.blend(img, footer, 1 - ease((t - 1.08) / 0.24)))
-        else:
-            guide(img, (i % 150) / FPS, i // 150 - 1)
-            card(d, False)
-            timeline(d, k, dates, span)
+        img.paste((0, 0, 0), (0, 0, S, S), vignette)
+        beat, opacity = story(i)
+        paint(img, headers[beat], opacity)
+        paint(img, instruments, 1 - ease((u - 0.12) / 0.22))
+        if DIVE <= i < RETURN:
+            paint(img, labels[k])
+            paint(img, pointer, ease((i - DIVE) / 12) * ease((DIVE + PASS - i) / 14))
         return img
 
     return render
@@ -222,12 +243,12 @@ def main():
     out = args.root / "graded"
     render = prepare(args.root)
     sheet = Image.new("RGB", (1470, 980))
-    for j, i in enumerate([0, 60, 104, 185, 350, 570]):
+    for j, i in enumerate([0, 94, 185, 287, 382, 555]):
         sheet.paste(
             render(i).resize((490, 490), Image.Resampling.LANCZOS),
             (j % 3 * 490, j // 3 * 490),
         )
-    sheet.save(out / "social_check.png")
+    sheet.save(out / "social_v2_check.png")
     if args.check_only:
         return
     with sp.Popen(
@@ -264,11 +285,11 @@ def main():
             "bt709",
             "-movflags",
             "+faststart",
-            out / "Crab_social_60fps.mp4",
+            out / "Crab_social_v2_60fps.mp4",
         ],
         stdin=sp.PIPE,
     ) as p:
-        for i in range(600):
+        for i in range(TOTAL):
             p.stdin.write(render(i).tobytes())
         p.stdin.close()
         if p.wait():
