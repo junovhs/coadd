@@ -36,7 +36,9 @@
 #stage.big #sky {flex:1;min-height:0}
 body:has(#stage.big) {overflow:hidden}
 .split {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%}
-.split video {width:100%;aspect-ratio:1;background:black}
+.film-frame {position:relative;width:100%;aspect-ratio:1;background:black url(portrait.webp) center/cover}
+.film-frame img {width:100%}
+#main #toggle-film {margin:0 12px 8px 0;padding:0 14px}
 #downloads,.split,#story {border-top:1px solid #303641;padding:60px 0;max-width:1040px;margin:auto}
 #downloads p {max-width:720px}
 .files {display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 34px}
@@ -55,7 +57,7 @@ body:has(#stage.big) {overflow:hidden}
  #stops {grid-template-columns:repeat(3,1fr)}
  #hint {min-height:0}
  .split {display:block}
- .split video {margin-bottom:22px}
+ .film-frame {margin-bottom:22px}
  #downloads,.split,#story {padding:36px 0}
  #main .crab-intro p {margin:8px 0;font-size:16px}
 }

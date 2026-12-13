@@ -4,6 +4,7 @@ import shutil
 from pathlib import Path
 from PIL import Image, GifImagePlugin
 from crab_camera import load
+from crab_film_gif import render_gif
 
 
 def gif(path, scene, frames):
@@ -28,10 +29,10 @@ def gif(path, scene, frames):
 
 def build(folder, dest):
     dest.mkdir(exist_ok=True, parents=True)
+    render_gif(folder.parent, dest / "film.gif")
     base, crops = load(folder)
     scene = Image.fromarray(base)
     frames = [Image.fromarray(c) for c in crops]
-    shutil.copyfile(folder / "Crab_social_v5_60fps.mp4", dest / "crab.mp4")
     shutil.copyfile(folder / "crab_80day_reddit.gif", dest / "closeup.gif")
     csv = (folder.parent / "crab_acs_epochs/crab_acs_epochs.csv").read_text()
     (dest / "visits.csv").write_text(csv)

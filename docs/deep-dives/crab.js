@@ -1,5 +1,17 @@
 (() => {
   const $ = id => document.getElementById(id);
+  const film = $('film').querySelector('img');
+  const toggle = $('toggle-film');
+  const source = film.getAttribute('src');
+  function showFilm(on) {
+    film.hidden = !on;
+    if (on) film.src = source;
+    else film.removeAttribute('src');
+    toggle.textContent = on ? 'Stop GIF' : 'Play GIF';
+  }
+  toggle.hidden = false;
+  toggle.onclick = () => showFilm(film.hidden);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) showFilm(false);
   const OSD = window.OpenSeadragon;
   if (!OSD) return;
   const visits = ['09-06','09-15','09-25','10-02','10-12','10-22','10-30','11-08','11-16','11-25'];
@@ -118,5 +130,4 @@
     }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) play(false); });
-  $('film').querySelector('video').onplay = () => play(false);
 })();

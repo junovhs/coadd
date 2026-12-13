@@ -129,6 +129,10 @@ def check(base):
             assert any(link.startswith("/assets/studio/studio.js") for link in page.links)
         else:
             assert "<main" in markup and "og:image" in page.open_graph, route
+        if route == "/crab":
+            film = "/assets/plates/crab/film.gif"
+            assert f'<img src="{film}"' in markup and f'href="{film}" download' in markup
+            assert "<video" not in markup and ".mp4" not in markup
         for link in page.links | image_urls | {page.open_graph["og:image"]}:
             # Canonical-origin metadata is tested against the same local deployment.
             link = link.removeprefix(ORIGIN)
