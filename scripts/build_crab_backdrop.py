@@ -352,7 +352,7 @@ def write_json(path, value):
     tmp.replace(path)
 
 
-def build(root, n=N, inputs=None):
+def build(root, n=N, inputs=None, wait_cache=False):
     folder, bands = root / "coadd_crab_backdrop", root / "bands"
     for d in (folder, bands, root / "cache"):
         d.mkdir(exist_ok=True, parents=True)
@@ -371,7 +371,15 @@ def build(root, n=N, inputs=None):
                      "scipy": scipy.__version__},
         "bands": {}, "rgb_weights": RGB,
     }
-    for band, items in groups.items():
+    # Reproject complete bands while independent downloads are in progress.
+    pending = dict(groups)
+    while pending:
+        band = next((b for b, items in pending.items() if not wait_cache or all(
+            (root / "cache" / url.rsplit("/", 1)[1]).is_file() for url, _ in items)), None)
+        if band is None:
+            time.sleep(10)
+            continue
+        items = pending.pop(band)
         report["bands"][band] = mosaic(band, items, root, dst, n)
         write_json(root / "provenance.json", report)
     limits, missing_base = grade(bands, folder, dst, n)
@@ -441,6 +449,8 @@ if __name__ == "__main__":
     group.add_argument("--plan", action="store_true", help="Print source URLs without downloading")
     group.add_argument("--self-test", action="store_true", help="Run offline miniature FITS test")
     parser.add_argument("--out", type=Path, default=Path.home() / "crab")
+    parser.add_argument("--wait-cache", action="store_true",
+                        help="Wait for a separate downloader to populate cache/ atomically")
     args = parser.parse_args()
     if args.plan:
         for entry in products():
@@ -448,4 +458,4 @@ if __name__ == "__main__":
     elif args.self_test:
         self_test()
     else:
-        build(args.out.expanduser().resolve())
+        build(args.out.expanduser().resolve(), wait_cache=args.wait_cache)
