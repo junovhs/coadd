@@ -22,9 +22,11 @@ FADE = 10  # 167 ms at 60 fps
 DIVE = 150
 STEP = 9  # 60/9 = 6.67 visits/s, exactly 1.5 seconds per pass
 PASS = STEP * 10
-RETURN = DIVE + 4 * PASS
-HOLD = RETURN + 90
-TOTAL = HOLD + 90
+RETURN = DIVE + 5 * PASS
+DISSOLVE = 24
+TOTAL = 8 * PASS  # whole passes keep the cadence continuous across the file boundary
+CLOSE = 52 / 0.0525
+DRIFT = 0.03
 MUTED = "#949BA6"
 DATE_COLOR = "#CFD4DC"
 BEATS = (
@@ -76,22 +78,18 @@ def story(i):
 
 
 def shot(i):
+    """The observation clock runs independently of the camera, including the dive."""
+    k = ((i - DIVE) % PASS) // STEP
     if i < DIVE:
-        return 0, ease((i / FPS - 0.52) / 1.73)
-    if i < RETURN:
-        return ((i - DIVE) // STEP) % 10, 1.0
-    if i < HOLD:
-        return 9, 1 - ease((i - RETURN) / 90)
-    return 0, 0.0
+        span = 8000 * (52 / 420) ** ease((i / FPS - 0.52) / 1.73)
+    else:
+        span = CLOSE * (1 + DRIFT * ease((i - DIVE) / (RETURN - DIVE)))
+    return k, span
 
 
 def wrap(i):
-    """Only the last-to-first transition may mix two dates."""
-    for cut in (DIVE + PASS, DIVE + 2 * PASS, DIVE + 3 * PASS, HOLD - FADE // 2):
-        offset = i - (cut - FADE // 2)
-        if 0 <= offset < FADE:
-            return (offset + 1) / (FADE + 1)
-    return None
+    offset = (i - DIVE + FADE // 2) % PASS
+    return (offset + 1) / (FADE + 1) if offset < FADE else None
 
 
 def card(d, beat):
@@ -101,14 +99,21 @@ def card(d, beat):
     text(d, 25, 150, sub, 39, SILVER, "Medium")
 
 
-def guide(d):
-    corners(d, 540, 540, 32)
-    path = [(508, 572), (380, 700), (296, 700)]
+def guide(d, star):
+    if star:
+        corners(d, 540, 540, 32)
+        path = [(508, 572), (380, 700), (338, 700)]
+        x, y, w, label = 65, 664, 273, "Neutron star"
+    else:
+        # Bracket the area swept by the wisps across all ten visits.
+        corners(d, 654, 453, 63)
+        path = [(717, 390), (780, 327), (804, 327)]
+        x, y, w, label = 804, 291, 238, "Wind wisps"
     d.line(path, fill=BLACK, width=7)
     d.line(path, fill=WHITE, width=3)
-    d.rectangle((138, 664, 296, 736), fill=BLACK)
-    d.rectangle((138, 664, 142, 736), fill=GOLD)
-    text(d, 164, 712, "Pulsar", 35)
+    d.rectangle((x, y, x + w, y + 72), fill=BLACK)
+    d.rectangle((x, y, x + 4, y + 72), fill=GOLD)
+    text(d, x + 22, y + 48, label, 35)
 
 
 def artwork(draw, *args):
@@ -128,14 +133,13 @@ def paint(img, art, opacity=1):
     img.paste(layer, xy, mask)
 
 
-def timeline(d, k, dates, span):
+def timeline(d, k, dates, width):
     d.rectangle((0, 917, S - 1, S - 1), fill=BLACK)
     x = 40
-    width = round(S * 206264.806 / 6500 / (span * 0.0525) / 4)
     d.line((x, 961, x + width, 961), fill=MUTED, width=3)
     for u in (x, x + width):
         d.line((u, 951, u, 971), fill=MUTED, width=3)
-    text(d, x + width + 20, 972, "0.25 LY / ~250 SOLAR SYSTEMS", 31, MUTED, "Medium")
+    text(d, 225, 972, "0.25 LY / ~250 SOLAR SYSTEMS", 31, MUTED, "Medium")
     d.text(
         (S - x, 975),
         dates[k].isoformat(),
@@ -171,48 +175,59 @@ def prepare(root):
             layers.append(cv2.pyrDown(layers[-1]))
         return layers
 
-    @lru_cache(10)
-    def close(k):
-        base[3616:4384, 3616:4384] = crops[k]
-        return Image.fromarray(sample(base, 52 / 0.0525, S))
-
     headers = [artwork(card, b) for b in range(3)]
     # A single opaque backing stays put while the type swaps at beat boundaries.
     width = max(x + layer.width for layer, (x, _) in headers) + 22
     backing = Image.new("RGB", (width, 172), BLACK)
     backing.paste(GOLD, (0, 0, 6, backing.height))
-    labels = [artwork(timeline, k, dates, 52 / 0.0525) for k in range(10)]
-    pointer = artwork(guide)
 
-    def camera(k, u):
-        span = 8000 * (52 / 420) ** u
-        if u < 1:
-            lod = max(0, math.log2(span / S))
-            j = int(lod)
-            layers = levels(k)
-            frame = sample(layers[j], span, S)
-            if lod > j:
-                frame = cv2.addWeighted(
-                    frame, 1 - (lod - j), sample(layers[j + 1], span, S), lod - j, 0
-                )
-            img = Image.fromarray(frame)
-        else:
-            img = close(k).copy()
-        return img
+    @lru_cache(60)
+    def label(k, width):
+        return artwork(timeline, k, dates, width)
+
+    wisps = artwork(guide, False)
+    star = artwork(guide, True)
+
+    def camera(k, span):
+        if span <= S:
+            base[3616:4384, 3616:4384] = crops[k]
+            return Image.fromarray(sample(base, span, S))
+        lod = math.log2(span / S)
+        j = int(lod)
+        layers = levels(k)
+        frame = sample(layers[j], span, S)
+        if lod > j:
+            frame = cv2.addWeighted(
+                frame, 1 - (lod - j), sample(layers[j + 1], span, S), lod - j, 0
+            )
+        return Image.fromarray(frame)
+
+    @lru_cache(10)
+    def wide(k):
+        return camera(k, 8000)
 
     def render(i):
-        k, u = shot(i)
+        k, span = shot(i)
         mix = wrap(i)
-        if mix is None:
-            img = camera(k, u)
-        else:
-            img = Image.blend(camera(9, u), camera(0, u), mix)
+        dissolve = ease((i - RETURN + 1) / DISSOLVE)
 
+        def view(index):
+            if dissolve >= 1 or span == 8000:
+                return wide(index).copy()
+            frame = camera(index, span)
+            if dissolve > 0:
+                return Image.blend(frame, wide(index), dissolve)
+            return frame
+
+        img = view(k) if mix is None else Image.blend(view(9), view(0), mix)
         img.paste(backing, (0, 0))
         paint(img, headers[story(i)])
         if DIVE <= i < RETURN:
-            paint(img, labels[k])
-            paint(img, pointer, ease((i - DIVE) / 12) * ease((RETURN - i) / 12))
+            width = round(S * 206264.806 / 6500 / (span * 0.0525) / 4)
+            paint(img, label(k, width))
+            t = i - DIVE
+            paint(img, wisps, ease(t / 12) * ease((2 * PASS - t) / 18))
+            paint(img, star, ease((t - 2 * PASS) / 12) * ease((4 * PASS - t) / 18))
         return img
 
     return render
@@ -227,12 +242,12 @@ def main():
     out = args.root / "graded"
     render = prepare(args.root)
     sheet = Image.new("RGB", (1179, 786))
-    for j, i in enumerate([0, 94, 185, 287, 382, 555]):
+    for j, i in enumerate([0, 110, 185, 382, 555, 650]):
         sheet.paste(
             render(i).resize((393, 393), Image.Resampling.LANCZOS),
             (j % 3 * 393, j // 3 * 393),
         )
-    sheet.save(out / "social_v4_check.png")
+    sheet.save(out / "social_v5_check.png")
     if args.check_only:
         return
     with sp.Popen(
@@ -269,7 +284,7 @@ def main():
             "bt709",
             "-movflags",
             "+faststart",
-            out / "Crab_social_v4_60fps.mp4",
+            out / "Crab_social_v5_60fps.mp4",
         ],
         stdin=sp.PIPE,
     ) as p:
