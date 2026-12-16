@@ -8,67 +8,66 @@
 <meta property="og:image" content="https://junovhs.github.io/coadd/deep-dives/assets/bhr-71/jwst_ir-1536.webp">
 <link rel="stylesheet" href="../gs.css">
 <style>
-.portrait-compare,.film{max-width:58rem;margin:0 auto 2.5rem}
-.portrait-compare h2,.film h2{margin:0 0 .35rem}
-.portrait-compare p,.film p{margin:.55rem 0 .85rem}
-.portrait-frame,.stage{position:relative;background:#090909;overflow:hidden;border-radius:.7rem;aspect-ratio:11176/9608;isolation:isolate}
-.portrait-frame{width:100%;margin:auto;touch-action:none}
-#sky,#sky>img{position:absolute;inset:0;width:100%;height:100%}
-#sky>img{object-fit:contain}
-#inspection:fullscreen,#inspection.expanded{display:flex;flex-direction:column;justify-content:center;background:#080a0e;padding:.75rem;overflow:auto}
+
+.field{width:100%;background:#080a0e;color:#eee;border-block:1px solid #2b2e34;margin:0 auto 1.5rem}
+#inspection{display:grid;grid-template-columns:minmax(0,1fr) clamp(19rem,27vw,26rem);margin:auto;max-width:120rem;background:#0e1015}
+#wipe{position:relative;overflow:hidden;touch-action:none;align-self:center;aspect-ratio:11176/9608;width:100%;margin:auto;background:#050608}
+#sky,#before,#before img,#fallback{position:absolute;inset:0;width:100%;height:100%}
+#fallback{object-fit:contain}
+#before,#fallback{pointer-events:none}
+#before{clip-path:inset(0 55% 0 0);overflow:hidden}
+#before img{transform-origin:0 0;max-width:none}
+#grip{position:absolute;left:45%;inset-block:0;width:40px;transform:translateX(-50%);cursor:ew-resize;touch-action:none;background:linear-gradient(to right,transparent 19px,#ffcd72 19px 21px,transparent 21px)}
+#grip:after{content:'↔';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #ffcd72;border-radius:50%;background:#121318;color:#ffcd72;font:600 16px/30px system-ui;width:30px;text-align:center}
+#grip:focus-visible:after{outline:3px solid white}
+.guide{display:flex;flex-direction:column;justify-content:center;gap:1rem;padding:clamp(1rem,2vw,2rem);border-left:1px solid #262930}
+.guide h2{font-size:clamp(1.4rem,2vw,2rem);line-height:1.12;margin:.4rem 0 .6rem}
+.guide p{font-size:.96rem;color:#c3c7d0;line-height:1.5;margin:0}
+.guide .tools,.legend{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.legend{color:#dbdfea;font:500 .75rem/1.35 system-ui}
+.legend span:last-child{color:#ffca71;text-align:right}
+.tools button{font:inherit;font-size:.85rem;background:none;color:#ffca71;padding:.5rem 0;border:0;cursor:pointer}
+.tools button:hover{text-decoration:underline}
+#places{display:grid;gap:.65rem}
+.place{display:grid;grid-template-columns:45% 1fr;background:#151820;color:#f0f1f4;text-align:left;padding:0;align-items:center;border:1px solid #383b43;border-radius:.55rem;overflow:hidden;font:600 .94rem/1.25 system-ui;cursor:pointer}
+.place img{width:100%;height:100%;object-fit:cover;aspect-ratio:660/370}
+.place span{padding:.55rem}
+.place:hover,.place[aria-pressed=true]{border-color:#ffca71;color:#ffca71;background:#241f18}
+.guide .hint{font-size:.8rem;color:#a4aab6}
+#inspection:is(:fullscreen,.expanded){max-width:none;overflow:auto}
 #inspection.expanded{position:fixed;inset:0;z-index:999}
-#inspection:fullscreen .portrait-frame,#inspection.expanded .portrait-frame{flex:1;width:100%;min-height:40svh}
-#grip{position:absolute;left:44%;top:0;height:100%;width:42px;transform:translateX(-50%);cursor:ew-resize;touch-action:none;background:linear-gradient(to right,transparent 20px,#f5b242 20px 22px,transparent 22px)}
-#grip span{position:absolute;top:72%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:50%;background:#f5b242;color:#17110a;font:700 1.1rem system-ui,sans-serif}
-.portrait-range{display:block;width:100%;margin:0;min-height:44px;accent-color:#f5b242;cursor:ew-resize}
-.portrait-range[hidden],#labels[hidden]{display:none}
-.portrait-labels{display:flex;justify-content:space-between;gap:.75rem;margin:.55rem 0 .35rem;color:var(--lb-text-2);font-size:.88rem}
-.portrait-labels span:last-child{color:#f5b242;text-align:right}
-.portrait-caption,.film figcaption,.jet-sheet figcaption{color:var(--lb-text-2);font-size:.92rem;line-height:1.55;margin:.65rem 0}
+#inspection:is(:fullscreen,.expanded) #wipe{max-height:100svh}
+@media(min-width:851px){
+ #inspection:not(:fullscreen,.expanded) .guide{position:sticky;top:0;align-self:start;min-height:min(95svh,62vw)}
+}
+@media(max-width:850px){
+ #inspection{display:block}
+ .guide{gap:.8rem;border:0;padding:1rem}
+ #places{grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+ .place{display:block;font-size:clamp(.74rem,2.5vw,.95rem);height:100%}
+ .place img{height:auto;display:block}
+ .place span{display:block;padding:.5rem .25rem;text-align:center}
+ .guide .detail{order:2}
+ .guide .tools{order:3}
+ .guide .hint{order:4}
+}
+.jet-sheet figcaption{color:var(--lb-text-2);font-size:.92rem;line-height:1.55;margin:.65rem 0}
 .jet-sheet{margin:1.35rem 0}
 .jet-sheet img{display:block;width:100%;height:auto}
 .jet-links{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
 .jet-links a,.jet-evidence a{text-underline-offset:.18em}
 .jet-evidence li+li{margin-top:.55rem}
-.actions,.downloads,.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.45rem}
-.actions button,.downloads a{min-height:44px;padding:.45rem .75rem;display:inline-flex;align-items:center;justify-content:center}
-.actions [aria-pressed=true],.stops [aria-current=location]{background:#241c10;color:#ffca71;border-color:var(--lb-gold)}
-#zoom,#clock{font-variant-numeric:tabular-nums;color:var(--lb-text-2);font-size:.9rem}
-.downloads,.controls{margin-top:.8rem;padding:.8rem;border:1px solid var(--lb-line);border-radius:.7rem}
+.downloads{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.45rem}
+.downloads a{min-height:44px;padding:.45rem .75rem;display:inline-flex;align-items:center;justify-content:center}
+.downloads{margin-top:.8rem;padding:.8rem;border:1px solid var(--lb-line);border-radius:.7rem}
 .downloads strong{margin-right:auto}
 .downloads a{flex-direction:column;line-height:1.35;text-decoration:none}
 .downloads small{color:var(--lb-text-2);font-size:.78rem}
-.stage{display:block;width:100%;height:auto}
-.controls .actions{justify-content:flex-start}
-#play{background:#f5b242;border-color:#f5b242;color:#17110a;font-weight:700;min-width:7rem}
-.track{flex:1;min-width:12rem;display:grid;grid-template-columns:1fr auto;gap:.2rem .5rem;color:var(--lb-text-2);font-size:.9rem}
-.track input{width:100%;min-height:28px;margin:0;accent-color:var(--lb-gold);grid-column:1/-1}
-.stops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.7rem 0}
 .strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:1rem 0}
 .strip img{width:100%;aspect-ratio:11176/9608;border-radius:.35rem;display:block;margin-bottom:.4rem}
 .strip a{color:var(--lb-text-2);font-size:.85rem;text-decoration:none}
 .strip a:hover{color:var(--lb-gold)}
-@media(max-width:700px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.downloads strong{width:100%}.downloads a{flex:1;padding:.4rem}.controls .actions{width:100%}.actions button{padding:.35rem .6rem}.downloads small{font-size:.7rem}.track{min-width:0;width:100%;flex:auto}}
-#play{margin-right:auto}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:.8rem 1.4rem}
-.controls .actions{grid-column:1/-1}
-.controls output{color:var(--lb-text)}
-.track{min-width:0}
-.chapter{background:#101216;text-align:left;cursor:pointer;padding:0 0 .85rem;overflow:hidden;border:1px solid var(--lb-line);border-radius:.65rem;color:var(--lb-text);font:inherit}
-.chapter img{width:100%;height:auto;display:block}
-.chapter strong,.chapter span{display:block;margin:.55rem .8rem 0;line-height:1.35}
-.chapter span{font-size:.85rem;color:var(--lb-text-2);margin-top:.15rem}
-.chapter:hover,.chapter:focus-visible{border-color:var(--lb-gold)}
-#inspection:is(:fullscreen,.expanded) .portrait-caption{display:none}
-@media(max-width:560px){
- .controls{grid-template-columns:1fr;gap:.35rem}
- .controls .actions button{padding-inline:.55rem}
- .stops{grid-template-columns:1fr}
- .chapter{display:grid;grid-template-columns:32% 1fr;align-items:center;padding:0}
- .chapter img{grid-row:1/3;height:100%;object-fit:cover}
- .chapter strong{align-self:end;font-size:.95rem}
- .chapter span{align-self:start;font-size:.78rem;margin-bottom:.55rem}
-}
+@media(max-width:700px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.downloads strong{width:100%}.downloads a{flex:1;padding:.4rem}.downloads small{font-size:.7rem}}
 </style>
 </head>
 <body class="gs">
@@ -81,48 +80,41 @@
  <p class="lede">Six hundred light-years away, a pitch-black cloud at 11 K (−262 °C) is collapsing around two newborn stars. Magnetic fields guide searing-hot jets of gas from the pair, carving paths across a light-year of space.</p>
  <p class="readout story-loc">Spencer Nunamaker</p>
 </header>
-<div class="wrap">
-<section class="portrait-compare" aria-label="Visible light and infrared comparison">
- <h2 id="portrait-heading">The new Webb portrait of BHR 71</h2>
- <p id="portrait-help">Drag across the cloud to bring the Milky Way back into view. Watch the faint fan just below the center. <a href="#film">Jump to the guided tour</a></p>
+
+<section class="field" aria-label="Compare visible light and infrared">
  <div id="inspection">
-  <div class="portrait-frame" id="wipe">
-   <div id="sky"><img src="assets/bhr-71/jwst_ir-1536.webp" alt="Two bright fans surrounded by red outflows in a dense star field." fetchpriority="high"></div>
-   <div id="grip" aria-hidden="true"><span>↔</span></div>
+  <div id="wipe">
+   <img id="fallback" src="assets/bhr-71/jwst_ir-1536.webp" alt="Twin outflows in the Webb infrared portrait">
+   <div id="sky"></div>
+   <div id="before"><img src="assets/bhr-71/gri-2794.webp" alt="BHR 71 in DECaPS2 optical light" fetchpriority="high"></div>
+   <div id="grip" tabindex="0" role="slider" aria-label="Optical share of the field" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45"></div>
   </div>
-  <input class="portrait-range" id="split" type="range" min="0" max="100" value="44" aria-label="Visible light on the left, Webb on the right">
-  <div class="portrait-labels" id="labels"><span>Visible light · DECaPS2</span><span>Infrared · James Webb</span></div>
-  <p class="portrait-caption">Both images cover the same patch of sky. Choose a wavelength or zoom up to 15× and drag to explore. At higher magnification, use the gold handle to move the split.</p>
-  <div class="actions" role="group" aria-label="View and zoom">
-   <button class="pill" data-view="split" aria-pressed="true">Wipe</button>
-   <button class="pill" data-view="optical">Visible Void</button>
-   <button class="pill" data-view="f200w">2.0 µm</button>
-   <button class="pill" data-view="f360m">3.6 µm</button>
-   <button class="pill" data-view="jwst_ir">Webb Master</button>
-   <button class="pill" id="minus" aria-label="Zoom out">−</button><output id="zoom">1.0×</output><button class="pill" id="plus" aria-label="Zoom in up to 15×">+</button>
-   <button class="pill" id="home">Reset view</button><button class="pill" id="expand">Full screen</button>
-  </div>
+  <aside class="guide" aria-label="Field guide">
+   <div class="legend"><span>← DECaPS2 · Optical</span><span>Webb · Infrared →</span></div>
+   <div class="detail" aria-live="polite">
+    <span class="kicker">Field guide · BHR 71</span>
+    <h2 id="feature">A cloud full of stars</h2>
+    <p id="note">Drag the gold line across the cloud. A faint fan in visible light opens into a blue and gold tunnel in infrared. Pick a close-up to follow the flow.</p>
+   </div>
+   <nav id="places" aria-label="Fly to a detail">
+<button class="place" aria-pressed="false"><img src="assets/bhr-71/chapter-0.webp" alt=""><span>Carved tunnel</span></button>
+<button class="place" aria-pressed="false"><img src="assets/bhr-71/chapter-1.webp" alt=""><span>Twin stars</span></button>
+<button class="place" aria-pressed="false"><img src="assets/bhr-71/chapter-2.webp" alt=""><span>Jet impacts</span></button>
+
+   </nav>
+   <div class="tools"><button id="home">↺ Full field</button><button id="expand">Full screen ⛶</button></div>
+   <p class="hint">Scroll or pinch to zoom. Drag the sky to pan, or move the divider to compare the same stars.</p>
+  </aside>
  </div>
+</section>
+<div class="wrap">
  <nav class="downloads" aria-label="Wallpaper downloads">
   <strong>Wallpaper Downloads</strong>
   <a class="pill" data-size="full" href="assets/bhr-71/bhr-71-native-master.png" download>Full Master<small>11,176 × 9,608</small><small>PNG · 80.7 MiB</small></a>
   <a class="pill" data-size="4k" href="assets/bhr-71/bhr-71-7680.jpg" download>8K<small>7,680 px</small><small>JPEG · 11.8 MiB</small></a>
   <a class="pill" href="assets/bhr-71/bhr-71-1920.jpg" download>1080p<small>1,920 px</small><small>JPEG · 1.6 MiB</small></a>
  </nav>
-</section>
-<figure class="film" id="film" aria-labelledby="watch">
- <h2 id="watch">A light-year inside the cloud</h2>
- <p>Follow the light from the narrow waist to the ragged arcs where fast gas strikes the cloud.</p>
- <canvas class="stage" id="story" width="1572" height="1352" role="img" aria-label="Guided tour of BHR 71"></canvas>
- <div class="controls">
-  <div class="actions"><button id="play" class="pill" disabled>Play story</button><button class="pill" id="back" aria-label="Previous frame">−1 frame</button><button class="pill" id="forward" aria-label="Next frame">+1 frame</button><button class="pill" id="restart">Restart</button></div>
-  <label class="track">Playback speed <output id="rate">1×</output><input id="speed" type="range" min=".25" max="2" step=".25" value="1"></label>
-  <label class="track">Story time <output id="clock">0.0 / 21 s</output><input id="timeline" type="range" min="0" max="21" step=".01" value="0" disabled></label>
- </div>
- <figcaption>Choose a close-up, then press Play to continue from there. The tour changes wavelength and scale. The gas is frozen in a single Webb observation.</figcaption>
- <nav class="stops" id="stops" aria-label="Explore three features"></nav>
  <p class="jet-links"><a href="assets/bhr-71/bhr71_wavelengths.mp4" download>Download the MP4</a><a href="assets/bhr-71/bhr71-story.gif" download>Download the looping GIF</a></p>
-</figure>
 <dl class="quick">
  <div><dt>Distance</dt><dd>~600 light-years</dd><dd>In our own Milky Way</dd></div>
  <div><dt>Cold gas</dt><dd>11 K (−262 °C)</dd><dd>11 degrees above absolute zero</dd></div>
@@ -139,7 +131,7 @@
 <section><h2>1% smoke, 99% invisible gas</h2>
 <p>BHR 71 may weigh as much as 40 Suns. In a typical cloud like this, about 99% of the mass is gas, mostly hydrogen and helium. Visible starlight passes through it easily. The remaining 1% does most of the hiding.</p>
 <p>Imagine smoke made of tiny grains of rock and carbon. In the cold, molecules stick to their surfaces. Webb has found <a href="https://science.nasa.gov/mission/webb/science-overview/science-explainers/webbs-star-formation-discoveries/">water, carbon dioxide and methanol ice in cold clouds</a>. Methanol is a simple alcohol. Put enough of these grains between us and the Milky Way and even a crowded star field disappears.</p>
-<p>Switch to 2.0 microns. Longer waves of light get past more of those grains. Stars behind the cloud appear where the visible image looked empty. Even Webb still sees a dark lane through the middle.</p></section>
+<p>Look at the 2.0-micron image below. Longer waves of light get past more of those grains. Stars behind the cloud appear where the visible image looked empty. Even Webb still sees a dark lane through the middle.</p></section>
 <section><h2>The blue tunnel and the red ribbons</h2>
 <p>Look at the smooth blue and gold fan below IRS 1. Flowing gas has hollowed out a tunnel. Starlight scatters off its walls, the way a flashlight lights up the inside of a snow cave. The smaller orange fan just to the right belongs to IRS 2. The rings mark the bright regions around the buried stars.</p>
 <p>Follow the jagged coral ribbons toward the upper right. Magnetic fields help direct gas away from a growing star along its rotation axis. Jets like these can travel hundreds of thousands of kilometres an hour. When fast gas hits slower material, a shock heats the gas until it glows.</p>
@@ -155,12 +147,12 @@
  <a href="assets/bhr-71/jwst_ir-2794.webp"><img src="assets/bhr-71/jwst_ir-768.webp" alt="Finished four-band portrait" loading="lazy">Final Master</a>
 </div><figcaption>Five single-filter views and the final portrait, all on the same grid. I adjusted the brightness of each calibrated band separately to show its structure. Open a panel for a closer look.</figcaption></figure></section>
 <section><h2>How I made it</h2>
-<p>I compared the g, r, i and z bands from <a href="https://decaps.skymaps.info/">DECaPS2</a>, taken with the Dark Energy Camera in Chile and retrieved through the <a href="https://www.legacysurvey.org/viewer/?ra=180.402&amp;dec=-65.147&amp;layer=decaps2&amp;zoom=13">Legacy Surveys viewer</a>. I chose the shortest band, g, because it shows the least light escaping through the dust. I used one brightness curve across the entire field.</p>
-<figure class="jet-sheet"><a href="assets/bhr-71/comparison.webp"><img src="assets/bhr-71/comparison.webp" alt="The dark silhouette in visible light on the left and the same stars and outflows in infrared on the right" width="2794" height="1201" loading="lazy"></a>
-<figcaption>Left, the visible g band. Right, the finished Webb master. Find the bright star near the lower left in both views. The dark patch changes dramatically while the star stays in place.</figcaption></figure>
+<p>I compared the g, r, i and z bands from <a href="https://decaps.skymaps.info/">DECaPS2</a>, taken with the Dark Energy Camera in Chile and retrieved through the <a href="https://www.legacysurvey.org/viewer/?ra=180.402&amp;dec=-65.147&amp;layer=decaps2&amp;zoom=13">Legacy Surveys viewer</a>. For the wipe I combined g, r and i to bring out the stars around the rim. I used Richardson–Lucy deconvolution to reduce atmospheric blur and a gentler stretch for the diffuse light. The single g band above shows how much of the fan disappears at shorter wavelengths.</p>
+<figure class="jet-sheet"><a href="assets/bhr-71/gri-webb.webp"><img src="assets/bhr-71/gri-webb.webp" alt="The dark silhouette in visible light on the left and the same stars and outflows in infrared on the right" width="2794" height="1201" loading="lazy"></a>
+<figcaption>Left, the DECaPS2 g, r and i composite. Right, the finished Webb master. Find the bright star near the lower left in both views. The dark patch changes dramatically while the star stays in place.</figcaption></figure>
 <p>The Webb data come from <a href="https://www.stsci.edu/jwst-program-info/download/jwst/pdf/5552/">program 5552, observation 6</a>, taken April 7, 2025. I mapped F200W toward blue, F360M toward green and F480M toward red, adding warmth from strong F212N emission. I reduced readout stripes, removed stray spikes from an off-frame star and softened color noise while keeping fine brightness detail.</p>
 <p>I repaired gaps using neighboring samples before alignment. About 0.056% of positions on the shared grid have a repaired nearest sample in at least one Webb band. No AI upscaling, painting or cloning was used.</p>
-<p>I checked the finished master against 42 stars held out of the final adjustment. The median offset was 0.36 Webb pixels. Individual stars differed by a median of 1.38 Webb pixels, about 0.16 of a ground-based pixel. The image spans about one light-year at the cloud’s distance. The grid preserves the native sampling of Webb’s 2.0-micron image.</p></section>
+<p>I checked the g-band alignment against 42 stars held out of the final adjustment. The median offset was 0.36 Webb pixels. Individual stars differed by a median of 1.38 Webb pixels, about 0.16 of a ground-based pixel. On the finished color comparison, 65 shared stars in the rightmost fifth have a median separation of 1.43 Webb pixels. The image spans about one light-year at the cloud’s distance. The grid preserves the native sampling of Webb’s 2.0-micron image.</p></section>
 <section class="jet-evidence"><h2>Research links</h2>
 <ul>
 <li><a href="https://doi.org/10.1086/303642">Bourke et al. (1997)</a> measured the cloud’s temperature and estimated its mass.</li>

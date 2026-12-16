@@ -134,6 +134,86 @@ def void(matrix):
     return np.clip(a * 255 + 0.5, 0, 255).astype("uint8")
 
 
+def blur(a, s):
+    return cv2.GaussianBlur(a, (0, 0), s)
+
+
+def color_field(matrix):
+    # Project directly onto an eighth-scale Webb grid near DECam sampling.
+    # Include the final translation measured on shared stars.
+    origin = np.array([[1, 0, -x], [0, -1, t - 1], [0, 0, 1.0]])
+    correction = matrix @ np.linalg.inv(origin @ grid["matrices"]["g"])
+    scale = np.array([[1 / 8, 0, -3.5 / 8], [0, 1 / 8, -3.5 / 8], [0, 0, 1.0]])
+
+    def project(b):
+        m = scale @ correction @ origin @ grid["matrices"][b]
+        a = cv2.warpPerspective(
+            np.load(cache / (b + ".npy")),
+            m,
+            (W // 8, H // 8),
+            flags=cv2.INTER_CUBIC,
+            borderValue=float("nan"),
+        )
+        assert np.isfinite(a).all()
+        return a
+
+    g, r, i = [project(b) / k for b, k in zip("gri", [0.003, 0.006, 0.012])]
+    bands = np.stack([g, r, i], 2)
+    bg = blur(np.minimum(bands, 6), 4)
+    signal = blur(bands, 0.65)
+    lum = signal @ np.float32([0.17, 0.37, 0.46])
+    sky = bg @ np.float32([0.17, 0.37, 0.46])
+    obs = np.maximum(lum - sky, 0)
+    # Damped Richardson-Lucy restoration on luminance, with a Gaussian
+    # seeing model. Estimate colour on a wider scale to avoid fringes.
+    p = obs.copy()
+    for _ in range(14):
+        p *= blur((obs + 0.45) / (blur(p, 1.65) + 0.45), 1.65)
+    tone = (
+        10 + np.maximum(sky, 0) * 1.65 + np.arcsinh(np.maximum(p - 1.12, 0) / 2.8) * 30
+    )
+    color = blur(np.maximum(signal - bg, 0), 1.65)
+    ratio = np.log(color + 2)
+    hue = np.clip((ratio[:, :, 2] - ratio[:, :, 0] - 0.7) * 0.115, -0.27, 0.29)
+    bgr = np.stack([1 - hue, 1 - 0.22 * abs(hue), 1 + hue], 2)
+    return np.clip(bgr * tone[:, :, None], 0, 255).astype("uint8")
+
+
+def comparison(img, matrix):
+    a = color_field(matrix)
+    out = cv2.resize(a, (W // 4, H // 4), interpolation=cv2.INTER_LANCZOS4)
+    assert cv2.imwrite(str(web / "gri-2794.webp"), out, [cv2.IMWRITE_WEBP_QUALITY, 98])
+    b = cv2.resize(img, (W // 8, H // 8), interpolation=cv2.INTER_AREA)
+    assert cv2.imwrite(
+        str(web / "gri-webb.webp"), np.hstack([a, b]), [cv2.IMWRITE_WEBP_QUALITY, 97]
+    )
+    # Check the rightmost fifth on the final optical export, including
+    # colour weighting, restoration, resampling and WebP encoding.
+    rows = np.load("cache/centroids.npy")
+    frame = cv2.imread(str(web / "gri-2794.webp"), 0).astype(float)
+    offsets = []
+    for cx, cy, dx, dy in rows:
+        if cx < W * 0.8:
+            continue
+        px, py = np.rint((np.array([cx, cy]) + 0.5) / 4 - 0.5).astype(int)
+        patch = frame[py - 8 : py + 9, px - 8 : px + 9]
+        yy, xx = np.mgrid[-8:9, -8:9]
+        wt = np.maximum(patch - np.median(patch) - 12, 0) ** 2
+        if wt.sum():
+            offsets.append(
+                [
+                    4 * (px + (wt * xx).sum() / wt.sum()) + 1.5 - cx - dx,
+                    4 * (py + (wt * yy).sum() / wt.sum()) + 1.5 - cy - dy,
+                ]
+            )
+    print(
+        "Right edge count, median offset and median separation (Webb pixels)",
+        len(offsets),
+        np.median(offsets, axis=0),
+        np.median(np.linalg.norm(offsets, axis=1)),
+    )
+
+
 def pyramid(img, name):
     for width in [768, 1536, 2794, W]:
         label = "full" if width == W else width
@@ -208,7 +288,9 @@ def build():
         Image.open(master).resize(
             (width, round(H * width / W)), Image.Resampling.LANCZOS
         ).save(web / f"bhr-71-{width}.jpg", quality=96, subsampling=0, optimize=True)
-    v = void(register(img))
+    matrix = register(img)
+    comparison(img, matrix)
+    v = void(matrix)
     np.save("cache/void.npy", v)
     cv2.imwrite("proofs/void.png", v)
     for w, name in [(1397, "comparison"), (620, "pair")]:

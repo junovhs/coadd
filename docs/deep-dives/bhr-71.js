@@ -2,14 +2,7 @@ const media = "assets/bhr-71/";
 const $ = selector => document.querySelector(selector);
 const clamp = x => Math.min(1, Math.max(0,x));
 const smooth = x => { x=clamp(x); return x*x*(3-2*x); };
-const image = async src => {
-  const img = new Image();
-  img.src=src;
-  await img.decode();
-  return img;
-};
-
-// The player and the offline renderer draw the same timeline in native pixels.
+// The standalone exports use the same timeline in native pixels.
 export function drawStory(canvas, spec, visible, webb, time) {
   const c=canvas.getContext("2d"), W=canvas.width, H=canvas.height;
   const {duration,loop,poses,beats,rings}=spec;
@@ -50,145 +43,107 @@ export function drawStory(canvas, spec, visible, webb, time) {
   return index;
 }
 
-async function story(){
-  const canvas=$('#story'), play=$('#play'), range=$('#timeline'), stops=$('#stops');
-  const [spec,visible,webb]=await Promise.all([
-    fetch(media+'story.json').then(r=>r.json()),image(media+'optical-1536.webp'),image(media+'jwst_ir-2794.webp')
-  ]);
-  let t=0, running=false, stamp, raf, prev=-1, full=webb;
-  range.max=spec.duration;
-  function paint(){
-    const idx=drawStory(canvas,spec,visible,full,t);
-    range.value=t;
-    $('#clock').textContent=t.toFixed(1)+' / '+spec.duration+' s';
-    if(prev!==idx){
-      [...stops.children].forEach((el,j)=>el.setAttribute('aria-current',idx===j?'location':'false'));
-      canvas.setAttribute('aria-label',spec.beats[idx].slice(2).join('. '));
-      prev=idx;
-    }
-  }
-  function tick(now){
-    t=(t+(now-stamp)*Number($('#speed').value)/1000)%spec.duration;
-    stamp=now; paint(); raf=requestAnimationFrame(tick);
-  }
-  function pause(){
-    cancelAnimationFrame(raf); running=false; play.textContent='Play story';
-  }
-  function seek(value){pause(); t=value; paint();}
-  const chapters=['Blue and gold light in the cavity','Find IRS 1 and IRS 2','Where the gas hits the cloud'];
-  spec.stills.forEach((time,i)=>{
-    const btn=document.createElement('button');
-    btn.className='chapter';
-    const img=new Image();
-    img.src=media+'chapter-'+i+'.webp'; img.alt='';
-    const title=document.createElement('strong');
-    title.textContent=spec.beats[i+2][1];
-    const hint=document.createElement('span');
-    hint.textContent=chapters[i];
-    btn.append(img,title,hint);
-    btn.onclick=()=>seek(time);
-    stops.append(btn);
-  });
-  function step(direction){
-    const frame=Math.round(t*30)+direction;
-    seek(Math.max(0,Math.min(spec.duration,frame/30)));
-  }
-  $('#back').onclick=()=>step(-1);
-  $('#forward').onclick=()=>step(1);
-  $('#speed').oninput=()=>{$('#rate').textContent=$('#speed').value+'×';stamp=performance.now();};
-  play.onclick=()=>{
-    if(running) return pause();
-    running=true; play.textContent='Pause';stamp=performance.now();raf=requestAnimationFrame(tick);
-  };
-  range.oninput=()=>seek(+range.value);
-  $('#restart').onclick=()=>seek(0);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-  paint(); play.disabled=false;range.disabled=false;
-  // Use the high-resolution crop around the stars without a 107 MP mobile decode.
-  image(media+'story-detail.webp').then(img=>{webb.detail=img;paint();}).catch(()=>{});
-}
 
-function wipe(){
-  const stage=$('#wipe'), range=$('#split'), handle=$('#grip'), block=$('#inspection');
-  const viewer=OpenSeadragon({id:'sky',showNavigationControl:false,showNavigator:false,
-    animationTime:.45,blendTime:.18,visibilityRatio:1,constrainDuringPan:true,
-    minZoomImageRatio:1,maxZoomPixelRatio:30,homeFillsViewer:false,
-    gestureSettingsMouse:{clickToZoom:false},gestureSettingsTouch:{clickToZoom:false}});
-  let mode='split', left, right;
-  const items={};
-  function clip(){
-    if(!left || !right)return;
-    const fraction=+range.value/100;
-    const point=viewer.viewport.pointFromPixel(new OpenSeadragon.Point(stage.clientWidth*fraction,0),true);
-    const x=left.viewportToImageCoordinates(point,true).x;
-    left.setClip(new OpenSeadragon.Rect(0,0,Math.max(.001,Math.min(x,11176)),9608));
-    handle.style.left=range.value+'%';
+function wipe() {
+  const stage=$('#wipe'), grip=$('#grip'), before=$('#before'), block=$('#inspection');
+  const viewer=OpenSeadragon({
+    id:'sky', tileSources:media+'jwst_ir.dzi', showNavigationControl:false,
+    drawer:'canvas', visibilityRatio:1, constrainDuringPan:true, minZoomImageRatio:1,
+    animationTime:1.15, springStiffness:4, blendTime:.12, immediateRender:true,
+    gestureSettingsMouse:{clickToZoom:false}, gestureSettingsTouch:{clickToZoom:false}
+  });
+  const vp=viewer.viewport;
+  const places=[...document.querySelectorAll('.place')];
+  const details=[
+    ['The carved tunnel','Look just below the bright waist. Light from IRS 1 bounces off dust along the walls of a hollow swept out by flowing gas. The faint optical fan traces the same opening.'],
+    ['Twin newborn stars','IRS 1 lies at the tip of the blue fan. Look a little to the right for the smaller orange fan around IRS 2. Each young star drives its own flow of gas.'],
+    ['Where the jets hit','Trace the ragged red arcs toward the upper right. Fast gas catches up with slower material, heating molecules until they glow in infrared light.'],
+    [$('#feature').textContent,$('#note').textContent]
+  ];
+  // The optical field fits in one texture. Project its entire extent through
+  // the Webb camera and clip in screen space, independently of tile loading.
+  function project(){
+    const item=viewer.world.getItemAt(0);
+    if(!item)return;
+    const p=vp.pixelFromPoint(item.imageToViewportCoordinates(0,0,true),true);
+    const q=vp.pixelFromPoint(item.imageToViewportCoordinates(11176,9608,true),true);
+    before.firstElementChild.style.transform=
+      `translate3d(${p.x}px,${p.y}px,0) scale(${(q.x-p.x)/stage.clientWidth},${(q.y-p.y)/stage.clientHeight})`;
   }
-  function select(key){
-    mode=key;
-    for(const [name,item] of Object.entries(items)){
-      item.setOpacity(name===key || (key==='split' && ['optical','jwst_ir'].includes(name))?1:0);
+  function resize(){
+    vp.maxZoomLevel=vp.getHomeZoom()*15;
+    project();
+  }
+  viewer.addHandler('open',resize);
+  viewer.addHandler('resize',resize);
+  viewer.addHandler('after-resize',()=>{
+    if(vp.getZoom(true)<=vp.getHomeZoom()*1.08)vp.goHome(true);
+    resize();
+  });
+  viewer.addHandler('animation',project);
+  viewer.addHandler('update-viewport',project);
+  viewer.addOnceHandler('tile-drawn',()=>$('#fallback').hidden=true);
+  let split=45, flight;
+  function move(value){
+    split=100*clamp(value/100);
+    before.style.clipPath=`inset(0 ${100-split}% 0 0)`;
+    grip.style.left=split+'%';
+    grip.setAttribute('aria-valuenow',Math.round(split));
+  }
+  function drag(e){
+    cancelAnimationFrame(flight);
+    const box=stage.getBoundingClientRect();
+    move((e.clientX-box.left)*100/box.width);
+  }
+  grip.onpointerdown=e=>{
+    if(e.button!==0)return;
+    e.preventDefault();
+    grip.setPointerCapture(e.pointerId);
+    drag(e);
+  };
+  grip.onpointermove=e=>{if(grip.hasPointerCapture(e.pointerId))drag(e);};
+  grip.onkeydown=e=>{
+    const value={ArrowLeft:split-2,ArrowRight:split+2,Home:0,End:100}[e.key];
+    if(value===undefined)return;
+    e.preventDefault();cancelAnimationFrame(flight);move(value);
+  };
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  function visit(i){
+    const home=i===3;
+    places.forEach((btn,k)=>btn.setAttribute('aria-pressed',k===i));
+    [$('#feature').textContent,$('#note').textContent]=details[i];
+    const instant=reduced.matches;
+    if(home)vp.goHome(instant);
+    else {
+      const [x,y,z]=[[5430,5190,4.3],[5810,4820,7.2],[6550,2690,3.15]][i];
+      vp.fitBounds(new OpenSeadragon.Rect(x/11176-.5/z,(y-4804/z)/11176,1/z,9608/11176/z),instant);
     }
-    if(left)left.setClip(null);
-    handle.hidden=key!=='split';range.hidden=key!=='split';$('#labels').hidden=key!=='split';
-    if(key==='split')clip();
-    for(const btn of document.querySelectorAll('[data-view]'))btn.setAttribute('aria-pressed',btn.dataset.view===key);
+    cancelAnimationFrame(flight);
+    const from=split, to=home?45:8, start=performance.now();
+    function glide(now){
+      const f=instant?1:clamp((now-start)/820);
+      move(from+(to-from)*smooth(f));
+      if(f<1)flight=requestAnimationFrame(glide);
+    }
+    glide(start);
   }
-  const layers=['jwst_ir','optical','f200w','f360m'];
-  function load(i){
-    const name=layers[i];
-    viewer.addTiledImage({tileSource:media+name+'.dzi',opacity:i>1?0:1,success:({item})=>{
-      items[name]=item;right=items.jwst_ir;left=items.optical;
-      if(!i){viewer.viewport.goHome(true);limit();}
-      select(mode);
-      if(i+1<layers.length)load(i+1);
-      else document.querySelectorAll('[data-view]').forEach(el=>el.disabled=false);
-    }});
-  }
-  function limit(){viewer.viewport.maxZoomLevel=viewer.viewport.getHomeZoom()*15;}
-  function update(){
-    if(!right)return;
-    if(mode==='split')clip();
-    $('#zoom').textContent=(viewer.viewport.getZoom(true)/viewer.viewport.getHomeZoom()).toFixed(1)+'×';
-  }
-  viewer.addHandler('viewport-change',update);
-  viewer.addHandler('resize',()=>{limit();update();});
-  viewer.addHandler('animation',update);
-  viewer.addHandler('animation-finish',update);
-  for(const btn of document.querySelectorAll('[data-view]')){
-    btn.disabled=true; btn.onclick=()=>select(btn.dataset.view);
-  }
-  // At home, dragging anywhere scrubs the comparison. At magnification,
-  // leave the field free to pan and move the split with its grip.
-  stage.addEventListener('pointerdown',e=>{
-    if(mode!=='split'||!right||e.button!==0)return;
-    if(!handle.contains(e.target) && viewer.viewport.getZoom(true)>viewer.viewport.getHomeZoom()*1.01)return;
-    e.stopPropagation();e.preventDefault();
-    handle.setPointerCapture(e.pointerId);
-    range.value=100*clamp((e.clientX-stage.getBoundingClientRect().left)/stage.clientWidth);
-    clip();
-  },true);
-  handle.onpointermove=e=>{
-    if(!handle.hasPointerCapture(e.pointerId))return;
-    range.value=100*clamp((e.clientX-stage.getBoundingClientRect().left)/stage.clientWidth);clip();
-  };
-  range.oninput=clip;
-  $('#plus').onclick=()=>{viewer.viewport.zoomBy(1.6);viewer.viewport.applyConstraints();};
-  $('#minus').onclick=()=>{viewer.viewport.zoomBy(1/1.6);viewer.viewport.applyConstraints();};
-  $('#home').onclick=()=>viewer.viewport.goHome();
-  $('#expand').onclick=async()=>{
-    if(document.fullscreenElement)await document.exitFullscreen();
-    else if(block.requestFullscreen)await block.requestFullscreen();
-    else {block.classList.toggle('expanded');sync();}
-  };
+  places.forEach((btn,i)=>btn.onclick=()=>visit(i));
+  $('#home').onclick=()=>visit(3);
   function sync(){
-    $('#expand').textContent=document.fullscreenElement||block.classList.contains('expanded')?'Exit full screen':'Full screen';
-    requestAnimationFrame(()=>{limit();viewer.viewport.goHome(true);update();});
+    const full=document.fullscreenElement || block.classList.contains('expanded');
+    $('#expand').textContent=full?'Exit full screen':'Full screen ⛶';
+    document.body.style.overflow=full?'hidden':'';
   }
+  $('#expand').onclick=async()=>{
+    if(document.fullscreenElement)return document.exitFullscreen();
+    if(block.requestFullscreen && document.fullscreenEnabled)return block.requestFullscreen();
+    block.classList.toggle('expanded');sync();
+  };
   document.addEventListener('fullscreenchange',sync);
-  load(0);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && block.classList.contains('expanded')){
+      block.classList.remove('expanded');sync();
+    }
+  });
 }
-if(document.querySelector('#wipe')){
-  wipe();
-  story().catch(()=>{$('#play').textContent='Story unavailable';});
-}
+if($('#wipe'))wipe();
