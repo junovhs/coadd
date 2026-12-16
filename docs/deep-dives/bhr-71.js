@@ -5,36 +5,75 @@ const smooth = x => { x=clamp(x); return x*x*(3-2*x); };
 // The standalone exports use the same timeline in native pixels.
 export function drawStory(canvas, spec, visible, webb, time) {
   const c=canvas.getContext("2d"), W=canvas.width, H=canvas.height;
-  const {duration,loop,poses,beats,rings}=spec;
+  const {poses,beats,rings}=spec;
   const i=Math.max(1,poses.findIndex(p=>p[0]>=time));
   const a=poses[i-1], b=poses[i];
   const f=smooth((time-a[0])/(b[0]-a[0]));
   const z=a[3]*Math.pow(b[3]/a[3],f);
   const x=a[1]+(b[1]-a[1])*f, y=a[2]+(b[2]-a[2])*f;
-  const mix=Math.min(clamp(time/beats[1][0]),clamp((duration-time)/loop));
+
   c.setTransform(1,0,0,1,0,0);
   c.imageSmoothingQuality='high';
-  if(mix<1) c.drawImage(visible,0,0,W,H);
-  c.globalAlpha=mix;
+  c.globalAlpha=1;
   const sx=(x/11176-.5/z)*webb.width, sy=(y/9608-.5/z)*webb.height;
   c.drawImage(webb,sx,sy,webb.width/z,webb.height/z,0,0,W,H);
-  if(webb.detail && z>1.6) {
-    c.globalAlpha=smooth((z-1.6)/.9);
-    c.drawImage(webb.detail,W*(.5+(3800-x)*z/11176),H*(.5+(800-y)*z/9608),4000*W*z/11176,6000*H*z/9608);
+  const [startIn,full,back,finish]=spec.wipe;
+  const fraction=Math.min(smooth((time-startIn)/(full-startIn)),smooth((finish-time)/(finish-back)));
+  if(fraction>0){
+    const edge=Math.round(fraction*W);
+    c.save();
+    c.beginPath(); c.rect(0,0,edge,H); c.clip();
+    c.drawImage(visible,0,0,W,H);
+    c.restore();
+    if(fraction<1){
+      c.save();
+      c.translate(edge,H*.6); c.scale(W/393,W/393);
+      c.fillStyle=c.strokeStyle='#ffcc72';
+      c.fillRect(-.85,-393,1.7,786);
+      c.beginPath(); c.arc(0,0,11,0,2*Math.PI);
+      c.fillStyle='#101216'; c.fill(); c.lineWidth=1.25; c.stroke();
+      c.beginPath();
+      for(const d of [-1,1]){
+        c.moveTo(2*d,-3.5); c.lineTo(6*d,0); c.lineTo(2*d,3.5);
+      }
+      c.stroke(); c.restore();
+    }
   }
   c.setTransform(W/393,0,0,W/393,0,0);
   const scale=393*z/11176;
-  for(const [start,stop,cx,cy,r] of rings) {
+  const screen=([u,v])=>[196.5+(u-x)*scale,H/W*196.5+(v-y)*scale];
+  function outline(){
+    c.strokeStyle='rgba(0,0,0,.85)'; c.lineWidth=2.9; c.stroke();
+    c.strokeStyle='#ffdc84'; c.lineWidth=1.45; c.stroke();
+  }
+  const [begin,end,walls]=spec.tunnel;
+  if(time>begin && time<end){
+    c.save();
+    c.globalAlpha=smooth((time-begin)/.3)*smooth((end-time)/.3);
+    c.setLineDash([5,3]);
+    for(const wall of walls){
+      const [tip,a,b,rim]=wall.map(screen);
+      c.beginPath(); c.moveTo(...tip); c.bezierCurveTo(...a,...b,...rim);
+      outline();
+    }
+    c.restore();
+  }
+  for(const [start,stop,cx,cy,r,label] of rings) {
     if(time<start || time>stop) continue;
     c.globalAlpha=smooth((time-start)/.38)*smooth((stop-time)/.3);
-    c.beginPath();
-    c.arc(196.5+(cx-x)*scale,H/W*196.5+(cy-y)*scale,r*scale,0,Math.PI*2);
-    c.strokeStyle='rgba(0,0,0,.68)'; c.lineWidth=2.1; c.stroke();
-    c.strokeStyle='#ffe3a6'; c.lineWidth=1.05; c.stroke();
+    const [u,v]=screen([cx,cy]);
+    c.beginPath(); c.arc(u,v,r*scale,0,Math.PI*2); outline();
+    if(label){
+      c.save();
+      c.font='bold 13px Arial'; c.textAlign='center';
+      c.fillStyle='#101216'; c.fillRect(u-22,v-r*scale-24,44,19);
+      c.fillStyle='#ffdc84'; c.fillText(label,u,v-r*scale-10);
+      c.restore();
+    }
   }
   c.globalAlpha=1;
   const index=beats.findLastIndex(beat=>beat[0]<=time);
-  const [, ,title,subtitle,meta]=beats[time>duration-loop/2?0:index];
+  const [, ,title,subtitle,meta]=beats[index];
   c.fillStyle='#0b0d11'; c.fillRect(0,0,294,48);
   c.fillStyle='#191c21'; c.fillRect(0,48,294,19);
   c.fillStyle='#fff'; c.font='bold 14.6px Arial'; c.fillText(title,9,19,276);
