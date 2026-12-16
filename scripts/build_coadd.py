@@ -54,6 +54,7 @@ CARD = re.compile(r'<a class="work(?: wide)?" href="deep-dives/([a-z0-9-]+)\.htm
 ASSET_URL = re.compile(r"""(["'`])(?:deep-dives/|\./)?assets/""")
 PAGE_METADATA = re.compile(r'<title>.*?</title>|<meta (?:name="(?:description|robots|twitter:[^"]+)"|property="og:[^"]+")[^>]*>|<link rel="canonical"[^>]*>', re.S)
 PLATE_SOURCES = {
+    "bhr-71": ("BHR 71 in Musca", "DECaPS2 DECam and JWST NIRCam", "Bok globule, IRS 1, IRS 2, protostellar outflows"),
     "crab": ("Crab Nebula (M1)", "CFHT MegaCam, Hubble ACS and WFC3, Webb NIRCam and MIRI", "PSR B0531+21, synchrotron wisps, pulsar wind, 2005 time-lapse"),
     "3c-273": ("Quasar 3C 273 (1226+023, J1229+0203)", "NRAO VLBA and Hubble ACS/WFC", "MOJAVE, 15 GHz, F606W, relativistic jet, 1995–2026 time-lapse"),
     "orion-nebula": ("Orion Nebula (M42, NGC 1976)", "Roman WFI and Hubble ACS", "optical, near-infrared, H-alpha, Herbig–Haro objects"),
@@ -74,6 +75,7 @@ PLATE_TITLES = {
     "ngc-6365": "NGC 6365 (Arp 30) in Euclid Light · coadd",
 }
 IMAGE_DESCRIPTIONS = {
+    "bhr-71/jwst_ir-1536.webp": "Two glowing cavities open into arcs of shocked gas against a field of stars.",
     "galactic-center/complete-768.webp": "Milky Way Galactic Center with MeerKAT radio filaments, Chandra X-rays, SOFIA magnetic-field lines and Pan-STARRS1 starlight.",
     "mrc-0600-399/complete-768.webp": "Bent jets from MRC 0600-399 in Abell 3376, combining MeerKAT, Chandra, Euclid and DECam data.",
     "abell-3376/radio-768.webp": "Blue MeerKAT radio arcs on either side of the Abell 3376 galaxy cluster merger in Euclid and DECam light.",

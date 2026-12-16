@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BHR 71 · Two newborn stars inside a dark cloud</title>
+<meta name="description" content="Move from optical light to Webb infrared to see the twin outflows of BHR 71, a dark cloud in Musca about 600 light-years away.">
+<meta property="og:image" content="https://junovhs.github.io/coadd/deep-dives/assets/bhr-71/jwst_ir-1536.webp">
+<link rel="stylesheet" href="../gs.css?v=20261208b">
+</head>
+<body class="gs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><a href="../case-studies.html">Spotlights</a></header>
+<main id="main">
+<header class="wrap story-head">
+ <span class="kicker">BHR 71 · Musca</span>
+ <h1>Two newborn stars inside a dark cloud</h1>
+ <p class="readout story-loc">Musca · RA 180.403° Dec −65.147° · 5.82′ × 5.00′ field</p>
+ <div class="bands story-bands"><span class="band-chip opt">DECaPS2 griz</span><span class="band-chip ir">Webb NIRCam</span></div>
+ <p class="lede">Slide back to optical light. Most of the stars disappear behind the dust, but a faint fan of light still escapes below the center. Watch what happens to its narrow tip in infrared.</p>
+</header>
+<section class="viewer" data-viewer aria-label="Interactive image">
+ <div class="viewer-stage">
+  <img class="viewer-fallback" src="assets/bhr-71/jwst_ir-1536.webp" alt="Twin outflows in BHR 71" fetchpriority="high">
+  <div class="viewer-osd" hidden></div>
+ </div>
+ <div class="wrap viewer-bar">
+  <div class="viewer-layers" role="group" aria-label="Image layers" hidden></div>
+  <div class="viewer-actions">
+   <span class="dl-status" aria-live="polite" hidden></span>
+   <div class="viewer-zoom" role="group" aria-label="Zoom"><button class="pill" type="button" data-zoom="out" aria-label="Zoom out">−</button><button class="pill" type="button" data-zoom="in" aria-label="Zoom in">+</button><button class="pill" type="button" data-zoom="home">Full frame</button></div>
+   <div class="dl"><button class="btn gold" type="button" aria-expanded="false" aria-haspopup="true">Download</button>
+    <div class="dl-menu" hidden><p>Full frame, as set in the viewer <span class="dl-view"></span></p>
+     <a data-size="full" data-dims="2794x2402" href="assets/bhr-71/jwst_ir-2794.webp" download>Large <span>2,794 × 2,402</span></a>
+     <a data-size="hd" data-dims="1536x1320" href="assets/bhr-71/jwst_ir-1536.webp" download>Small <span>1,536 × 1,320</span></a>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="wrap viewer-marks" role="group" aria-label="Jump to a feature" hidden></div>
+ <p class="wrap viewer-note" aria-live="polite" hidden></p>
+</section>
+<div class="wrap">
+ <dl class="quick">
+  <div><dt>Distance</dt><dd>~600 light-years</dd><dd>In the southern Milky Way</dd></div>
+  <div><dt>Embedded pair</dt><dd>IRS 1 and IRS 2</dd><dd>Each drives an outflow</dd></div>
+  <div><dt>Field of view</dt><dd>5.82′ × 5.00′</dd><dd>One registered field</dd></div>
+  <div><dt>Master plate</dt><dd>11,176 × 9,608</dd><dd>Pixels on the F200W grid</dd></div>
+ </dl>
+ <p class="credit-line">Image processing by Spencer Nunamaker. Data from DECaPS2 (DECam, CTIO/NOIRLab) and NASA, ESA and CSA (JWST NIRCam, program 5552).</p>
+</div>
+<article class="story-body">
+ <section><h2>Where the stars went</h2>
+ <figure class="dd-fig single"><video controls playsinline preload="none" width="2160" height="1856" style="display:block;width:100%;height:auto" poster="assets/bhr-71/optical-1536.webp" aria-label="Ten-second transition from the optical cloud through three Webb infrared views" src="assets/bhr-71/bhr71_wavelengths.mp4"></video>
+ <figcaption>From visible light to 4.8 microns in the same patch of sky. <a href="assets/bhr-71/bhr71_wavelengths.mp4" download>Download the silent film (MP4, 16 MB)</a></figcaption></figure>
+ <p>BHR 71 is a compact cloud of gas and dust called a Bok globule. Dust grains absorb and scatter visible light from stars behind the cloud. Longer wavelengths travel farther through the dust, so many of those stars come back into view in the Webb image.</p>
+ <p>The fan marks a path out of the cloud. Light from a deeply embedded star scatters off the walls of a cavity swept out by its outflow. At 3.6 microns a second, smaller wedge appears just to the right. Its tip points back toward the other young star.</p></section>
+ <section><h2>Follow the two flows</h2>
+ <p>Trace the bright arcs toward the upper right. Gas ejected by the young stars collides with surrounding material and heats it. The 2.12-micron filter picks up light from excited molecular hydrogen, along with starlight and scattered light. The brightest knots in the color image combine signals from several filters.</p>
+ <p>The stars remain deeply buried. The bright tips show their surroundings. <a href="https://doi.org/10.3847/1538-4357/aaef87">Radio observations by Tobin and colleagues</a> trace two distinct outflows in moving molecular gas.</p></section>
+ <section><h2>How I made the comparison</h2>
+ <p>I aligned the g, r, i and z images from the <a href="https://decaps.skymaps.info/">Dark Energy Camera Plane Survey, release 2</a>, obtained through the <a href="https://www.legacysurvey.org/viewer/?ra=180.402&amp;dec=-65.147&amp;layer=decaps2&amp;zoom=13">Legacy Surveys viewer</a>, with four NIRCam mosaics from <a href="https://www.stsci.edu/jwst-program-info/download/jwst/pdf/5552/">Webb program 5552, observation 6</a>, taken on April 7, 2025. The comparison changes wavelength. It does not measure motion.</p>
+ <p>The two intermediate views tint single filters. In the composite, F200W contributes blue, F360M green and F480M red. Strong F212N emission adds warmth. The colors translate infrared light into visible hues.</p>
+ <p>I reduced readout stripes and interpolated enclosed bad pixels from their neighbors before registration. About 0.056% of grid positions have a repaired nearest sample in at least one Webb filter. Ground-based stars remain softer at the same scale.</p></section>
+</article>
+</main>
+<footer class="foot"><a href="../case-studies.html">Spotlights</a></footer>
+<script id="viewer-config" type="application/json">
+{
+  "base": {
+    "image": "assets/bhr-71/optical-2794.webp"
+  },
+  "states": {
+    "short": {
+      "image": "assets/bhr-71/f200w-2794.webp"
+    },
+    "medium": {
+      "image": "assets/bhr-71/f360m-2794.webp"
+    },
+    "webb": {
+      "image": "assets/bhr-71/jwst_ir-2794.webp"
+    }
+  },
+  "layers": [
+    {
+      "id": "short",
+      "label": "2.0 µm"
+    },
+    {
+      "id": "medium",
+      "label": "3.6 µm"
+    },
+    {
+      "id": "webb",
+      "label": "Webb color"
+    }
+  ],
+  "initial": {
+    "layers": [
+      "webb"
+    ],
+    "amount": 100
+  },
+  "slider": {
+    "from": "Optical",
+    "to": "Infrared"
+  },
+  "captions": {
+    "base": "DECaPS2 · g, r, i, z",
+    "short": "Webb · F200W · 2.0 µm",
+    "medium": "Webb · F360M · 3.6 µm",
+    "webb": "Webb · F200W, F212N, F360M, F480M · 2.0–4.8 µm"
+  },
+  "downloads": {
+    "name": "bhr-71",
+    "files": {
+      "base": {
+        "full": "assets/bhr-71/optical-2794.webp",
+        "hd": "assets/bhr-71/optical-1536.webp"
+      },
+      "short": {
+        "full": "assets/bhr-71/f200w-2794.webp",
+        "hd": "assets/bhr-71/f200w-1536.webp"
+      },
+      "medium": {
+        "full": "assets/bhr-71/f360m-2794.webp",
+        "hd": "assets/bhr-71/f360m-1536.webp"
+      },
+      "webb": {
+        "full": "assets/bhr-71/jwst_ir-2794.webp",
+        "hd": "assets/bhr-71/jwst_ir-1536.webp"
+      }
+    }
+  }
+}
+</script>
+<script src="vendor/openseadragon-6.1.1.min.js"></script>
+<script src="../story-viewer.js?v=20261208b"></script>
+<script>
+// A wavelength is a complete view. Keep the shared viewer's slider and zoom.
+const box = document.querySelector('.viewer-layers');
+box.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const slider = box.querySelector('input');
+  if (slider.value === '0') {
+    slider.value = '100';
+    slider.dispatchEvent(new Event('input'));
+    if (button.getAttribute('aria-pressed') === 'true') {
+      event.stopPropagation();
+      return;
+    }
+  }
+  if (button.getAttribute('aria-pressed') === 'true') return;
+  const previous = box.querySelector('button[aria-pressed="true"]');
+  if (previous) previous.click();
+}, true);
+</script>
+</body>
+</html>

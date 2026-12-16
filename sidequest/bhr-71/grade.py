@@ -1,4 +1,4 @@
-"""Make review images only. All layer sampling uses the F200W grid."""
+"""Render review images and registered masters. All layer sampling uses the F200W grid."""
 
 from register import cache, bands, plane, transform, warp, cv2, np, json, Path, wcs
 from scipy.spatial import cKDTree
@@ -166,7 +166,93 @@ def audit():
     print("grid arcsec", wcs("200").proj_plane_pixel_scales()[0].to_value("arcsec"))
 
 
+def render():
+    """Write native 16-bit RGB masters in bounded-memory strips."""
+    import zlib, struct
+
+    folder = cache / "masters"
+    folder.mkdir(exist_ok=True)
+    web = Path("../../docs/deep-dives/assets/bhr-71")
+    web.mkdir(parents=True, exist_ok=True)
+    (x, y, r, t), H = readgrid()
+    w, h = r - x, t - y
+
+    def chunk(fp, tag, payload):
+        fp.write(
+            struct.pack(">I", len(payload))
+            + tag
+            + payload
+            + struct.pack(">I", zlib.crc32(tag + payload))
+        )
+
+    for name, keys in [
+        ("optical", "griz"),
+        ("f200w", ["200"]),
+        ("f360m", ["360"]),
+        ("jwst_ir", bands[4:]),
+    ]:
+        path = folder / f"bhr71_{name}.png"
+        thumb = np.empty((h // 4, w // 4, 3), np.uint8)
+        with path.open("wb") as fp:
+            fp.write(b"\x89PNG\r\n\x1a\n")
+            chunk(fp, b"IHDR", struct.pack(">IIBBBBB", w, h, 16, 2, 0, 0, 0))
+            chunk(fp, b"sRGB", b"\x00")
+            enc = zlib.compressobj(3)
+            for j in range(0, h, 128):
+                n = min(h - j, 128)
+                a = max(0, j - 24)
+                end = min(h, j + n + 24)
+                data = [sample(b, H, x, t - end, w, end - a)[::-1] for b in keys]
+                if name == "optical":
+                    # Match the 0.7 preview-pixel smoothing on the native grid.
+                    img = optical(*[cv2.GaussianBlur(v, (35, 35), 5.55) for v in data])
+                elif name == "jwst_ir":
+                    # Suppress read noise in the line-sensitive channel before
+                    # applying its threshold. Keep F200W at native sampling.
+                    data[1] = cv2.GaussianBlur(data[1], (15, 15), 2.2)
+                    img = infrared(*data)
+                else:
+                    cool = name == "f200w"
+                    v = data[0] - (0.049 if cool else 0.033)
+                    img = color(
+                        [v * 0.85, v, v * 1.19] if cool else [v * 1.11, v, v * 0.87],
+                        0.31 if cool else 0.205,
+                        65,
+                        0.88,
+                    )
+                img = img[j - a : j - a + n].clip(0, 1)
+                thumb[j // 4 : (j + n) // 4] = np.rint(
+                    cv2.resize(img, (w // 4, n // 4), interpolation=cv2.INTER_AREA)
+                    * 255
+                ).astype("uint8")
+                raw = np.rint(img * 65535).astype(">u2").view("u1").reshape(n, -1)
+                raw[:, 6:] = raw[:, 6:] - raw[:, :-6]
+                payload = enc.compress(
+                    np.column_stack([np.ones(n, np.uint8), raw]).tobytes()
+                )
+                if payload:
+                    chunk(fp, b"IDAT", payload)
+            chunk(fp, b"IDAT", enc.flush())
+            chunk(fp, b"IEND", b"")
+        np.save(cache / (name + "-video.npy"), thumb)
+        for width in [768, 1536, w // 4]:
+            image = cv2.resize(
+                thumb, (width, round(h * width / w)), interpolation=cv2.INTER_AREA
+            )
+            assert cv2.imwrite(
+                str(web / f"{name}-{width}.webp"),
+                image[:, :, ::-1],
+                [cv2.IMWRITE_WEBP_QUALITY, 94],
+            )
+        print(path, path.stat().st_size, flush=True)
+
+
 if __name__ == "__main__":
+    import sys
+
+    if "--render" in sys.argv:
+        render()
+        sys.exit()
     audit()
     previews()
     grade()
