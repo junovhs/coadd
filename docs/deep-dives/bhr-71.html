@@ -2,11 +2,45 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BHR 71 · Two newborn stars inside a dark cloud</title>
-<meta name="description" content="Move from optical light to Webb infrared to see the twin outflows of BHR 71, a dark cloud in Musca about 600 light-years away.">
+<meta name="description" content="Slide from a dark gap in the Milky Way to a Webb portrait of two newborn stars carving their way out of BHR 71. Explore the outflows and download the full 107.4 MP image.">
 <meta property="og:image" content="https://junovhs.github.io/coadd/deep-dives/assets/bhr-71/jwst_ir-1536.webp">
-<link rel="stylesheet" href="../gs.css?v=20261208b">
+<link rel="stylesheet" href="../gs.css">
+<style>
+.portrait-compare,.film{max-width:58rem;margin:0 auto 2.5rem}
+.portrait-compare h2,.film h2{margin:0 0 .35rem}
+.portrait-compare p,.film p{margin:.55rem 0 .85rem}
+.portrait-frame,.stage{position:relative;background:#090909;overflow:hidden;border-radius:.7rem;aspect-ratio:11176/9608;isolation:isolate}
+.portrait-frame{width:min(100%,72svh);margin:auto;touch-action:none}
+#sky,#sky>img{position:absolute;inset:0;width:100%;height:100%}
+#sky>img{object-fit:contain}
+#inspection:fullscreen,#inspection.expanded{display:flex;flex-direction:column;justify-content:center;background:#080a0e;padding:.75rem;overflow:auto}
+#inspection.expanded{position:fixed;inset:0;z-index:999}
+#inspection:fullscreen .portrait-frame,#inspection.expanded .portrait-frame{flex:1;width:100%;min-height:40svh}
+#grip{position:absolute;left:44%;top:0;height:100%;width:42px;transform:translateX(-50%);cursor:ew-resize;touch-action:none;background:linear-gradient(to right,transparent 20px,#f5b242 20px 22px,transparent 22px)}
+#grip span{position:absolute;top:72%;left:50%;transform:translate(-50%,-50%);border:1px solid var(--lb-gold);border-radius:50%;background:#11151b;color:var(--lb-gold);font:22px/36px Arial;text-align:center;width:38px}
+.portrait-range{display:block;width:min(100%,72svh);margin:.25rem auto;min-height:28px;accent-color:var(--lb-gold)}
+.actions,.downloads,.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.45rem}
+.actions button,.stops button,.downloads a{min-height:44px;padding:.45rem .75rem;display:inline-flex;align-items:center;justify-content:center}
+.actions [aria-pressed=true],.stops [aria-current=location]{background:#241c10;color:#ffca71;border-color:var(--lb-gold)}
+#zoom,#clock{font-variant-numeric:tabular-nums;color:var(--lb-text-2);font-size:.9rem}
+.downloads,.controls{margin-top:.8rem;padding:.8rem;border:1px solid var(--lb-line);border-radius:.7rem}
+.downloads strong{margin-right:auto}
+.downloads a{flex-direction:column;line-height:1.35;text-decoration:none}
+.downloads small{color:var(--lb-text-2);font-size:.78rem}
+.stage{display:block;width:100%;height:auto}
+.controls .actions{justify-content:flex-start}
+#play{background:#f5b242;border-color:#f5b242;color:#17110a;font-weight:700;min-width:7rem}
+.track{flex:1;min-width:12rem;display:grid;grid-template-columns:1fr auto;gap:.2rem .5rem;color:var(--lb-text-2);font-size:.9rem}
+.track input{width:100%;min-height:28px;margin:0;accent-color:var(--lb-gold);grid-column:1/-1}
+.stops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.7rem 0}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.55rem;margin:1rem 0}
+.strip img{width:100%;aspect-ratio:11176/9608;border-radius:.35rem;display:block;margin-bottom:.4rem}
+.strip a{color:var(--lb-text-2);font-size:.85rem;text-decoration:none}
+.strip a:hover{color:var(--lb-gold)}
+@media(max-width:700px){.stops{grid-template-columns:repeat(2,minmax(0,1fr))}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.downloads strong{width:100%}.downloads a{flex:1;padding:.4rem}.controls .actions{width:100%}.actions button{padding:.35rem .6rem}.downloads small{font-size:.7rem}.track{min-width:0;width:100%;flex:auto}}
+</style>
 </head>
 <body class="gs">
 <a class="skip" href="#main">Skip to content</a>
@@ -15,143 +49,82 @@
 <header class="wrap story-head">
  <span class="kicker">BHR 71 · Musca</span>
  <h1>Two newborn stars inside a dark cloud</h1>
- <p class="readout story-loc">Musca · RA 180.403° Dec −65.147° · 5.82′ × 5.00′ field</p>
- <div class="bands story-bands"><span class="band-chip opt">DECaPS2 griz</span><span class="band-chip ir">Webb NIRCam</span></div>
- <p class="lede">Slide back to optical light. Most of the stars disappear behind the dust, but a faint fan of light still escapes below the center. Watch what happens to its narrow tip in infrared.</p>
+ <p class="readout story-loc">RA 180.403° · Dec −65.147° · 5.82′ × 5.00′ · DECam and Webb NIRCam</p>
+ <p class="lede">A patch of the Milky Way looks empty. Slide the line across it to see what the dust hides.</p>
 </header>
-<section class="viewer" data-viewer aria-label="Interactive image">
- <div class="viewer-stage">
-  <img class="viewer-fallback" src="assets/bhr-71/jwst_ir-1536.webp" alt="Twin outflows in BHR 71" fetchpriority="high">
-  <div class="viewer-osd" hidden></div>
- </div>
- <div class="wrap viewer-bar">
-  <div class="viewer-layers" role="group" aria-label="Image layers" hidden></div>
-  <div class="viewer-actions">
-   <span class="dl-status" aria-live="polite" hidden></span>
-   <div class="viewer-zoom" role="group" aria-label="Zoom"><button class="pill" type="button" data-zoom="out" aria-label="Zoom out">−</button><button class="pill" type="button" data-zoom="in" aria-label="Zoom in">+</button><button class="pill" type="button" data-zoom="home">Full frame</button></div>
-   <div class="dl"><button class="btn gold" type="button" aria-expanded="false" aria-haspopup="true">Download</button>
-    <div class="dl-menu" hidden><p>Full frame, as set in the viewer <span class="dl-view"></span></p>
-     <a data-size="native" data-dims="11176x9608" href="assets/bhr-71/jwst_ir-full.webp" download>Full resolution <span>11,176 × 9,608</span></a>
-     <a data-size="full" data-dims="2794x2402" href="assets/bhr-71/jwst_ir-2794.webp" download>Medium <span>2,794 × 2,402</span></a>
-     <a data-size="hd" data-dims="1536x1320" href="assets/bhr-71/jwst_ir-1536.webp" download>Small <span>1,536 × 1,320</span></a>
-    </div>
-   </div>
+<div class="wrap">
+<section class="portrait-compare" aria-label="Visible light and infrared comparison">
+ <div id="inspection">
+  <div class="portrait-frame" id="wipe">
+   <div id="sky"><img src="assets/bhr-71/jwst_ir-1536.webp" alt="Two bright fans surrounded by red outflows in a dense star field." fetchpriority="high"></div>
+   <div id="grip" aria-hidden="true"><span>↔</span></div>
+  </div>
+  <input class="portrait-range" id="split" type="range" min="0" max="100" value="44" aria-label="Visible light on the left, Webb on the right">
+  <div class="actions" role="group" aria-label="View and zoom">
+   <button class="pill" data-view="split" aria-pressed="true">Wipe</button>
+   <button class="pill" data-view="optical">Visible Void</button>
+   <button class="pill" data-view="f200w">2.0 µm</button>
+   <button class="pill" data-view="f360m">3.6 µm</button>
+   <button class="pill" data-view="jwst_ir">Webb Master</button>
+   <button class="pill" id="minus" aria-label="Zoom out">−</button><output id="zoom">1.0×</output><button class="pill" id="plus" aria-label="Zoom in up to 15×">+</button>
+   <button class="pill" id="home">Reset view</button><button class="pill" id="expand">Full screen</button>
   </div>
  </div>
- <div class="wrap viewer-marks" role="group" aria-label="Jump to a feature" hidden></div>
- <p class="wrap viewer-note" aria-live="polite" hidden></p>
+ <nav class="downloads" aria-label="Wallpaper downloads">
+  <strong>Wallpaper Downloads</strong>
+  <a class="pill" data-size="full" href="assets/bhr-71/bhr-71-native-master.png" download>Full Master<small>11,176 × 9,608</small><small>PNG · 80.7 MiB</small></a>
+  <a class="pill" data-size="4k" href="assets/bhr-71/bhr-71-7680.jpg" download>8K<small>7,680 px</small><small>JPEG · 11.8 MiB</small></a>
+  <a class="pill" href="assets/bhr-71/bhr-71-1920.jpg" download>1080p<small>1,920 px</small><small>JPEG · 1.6 MiB</small></a>
+ </nav>
 </section>
-<div class="wrap">
- <dl class="quick">
-  <div><dt>Distance</dt><dd>~600 light-years</dd><dd>In the southern Milky Way</dd></div>
-  <div><dt>Embedded pair</dt><dd>IRS 1 and IRS 2</dd><dd>Each drives an outflow</dd></div>
-  <div><dt>Field of view</dt><dd>5.82′ × 5.00′</dd><dd>One registered field</dd></div>
-  <div><dt>Master plate</dt><dd>11,176 × 9,608</dd><dd>Pixels on the F200W grid</dd></div>
- </dl>
- <p class="credit-line">Image processing by Spencer Nunamaker. Data from DECaPS2 (DECam, CTIO/NOIRLab) and NASA, ESA and CSA (JWST NIRCam, program 5552).</p>
+<section class="film" aria-labelledby="watch">
+ <h2 id="watch">Inside the cloud</h2>
+ <p>Follow the light from the narrow waist to the ragged arcs where fast gas strikes the cloud.</p>
+ <canvas class="stage" id="story" width="1572" height="1352" role="img" aria-label="Guided tour of BHR 71"></canvas>
+ <div class="controls">
+  <div class="actions"><button id="play" class="pill" disabled>Play story</button><button class="pill" id="restart">Restart</button></div>
+  <label class="track">Story time <output id="clock">0.0 / 21 s</output><input id="timeline" type="range" min="0" max="21" step=".01" value="0" disabled></label>
+ </div>
+ <div class="stops" id="stops" role="group" aria-label="Jump to a beat"></div>
+</section>
+<dl class="quick">
+ <div><dt>Distance</dt><dd>~600 light-years</dd><dd>Less than 1% of the way across our galaxy</dd></div>
+ <div><dt>Cold gas</dt><dd>11 K (−262 °C)</dd><dd>Less pressure to resist gravity</dd></div>
+ <div><dt>Cloud by mass</dt><dd>~1% icy dust</dd><dd>Grains that hide a light-year of sky</dd></div>
+ <div><dt>Webb master</dt><dd>11,176 × 9,608 px</dd><dd>107.4 megapixels</dd></div>
+</dl>
+<p class="credit-line">Image processing and animation by Spencer Nunamaker. DECaPS2 (DECam, CTIO/NOIRLab) and NASA, ESA and CSA (Webb NIRCam, program 5552).</p>
 </div>
 <article class="story-body">
- <section><h2>Where the stars went</h2>
- <figure class="dd-fig single"><video controls playsinline preload="none" width="2160" height="1856" style="display:block;width:100%;height:auto" poster="assets/bhr-71/optical-1536.webp" aria-label="Ten-second transition from the optical cloud through three Webb infrared views" src="assets/bhr-71/bhr71_wavelengths.mp4"></video>
- <figcaption>From visible light to 4.8 microns in the same patch of sky. <a href="assets/bhr-71/bhr71_wavelengths.mp4" download>Download the silent film (MP4, 16 MB)</a></figcaption></figure>
- <p>BHR 71 is a compact cloud of gas and dust called a Bok globule. Dust grains absorb and scatter visible light from stars behind the cloud. Longer wavelengths travel farther through the dust, so many of those stars come back into view in the Webb image.</p>
- <p>The fan marks a path out of the cloud. Light from a deeply embedded star scatters off the walls of a cavity swept out by its outflow. At 3.6 microns a second, smaller wedge appears just to the right. Its tip points back toward the other young star.</p></section>
- <section><h2>Follow the two flows</h2>
- <p>Trace the bright arcs toward the upper right. Gas ejected by the young stars collides with surrounding material and heats it. The 2.12-micron filter picks up light from excited molecular hydrogen, along with starlight and scattered light. The brightest knots in the color image combine signals from several filters.</p>
- <p>The stars remain deeply buried. The bright tips show their surroundings. <a href="https://doi.org/10.3847/1538-4357/aaef87">Radio observations by Tobin and colleagues</a> trace two distinct outflows in moving molecular gas.</p></section>
- <section><h2>How I made the comparison</h2>
- <p>I aligned the g, r, i and z images from the <a href="https://decaps.skymaps.info/">Dark Energy Camera Plane Survey, release 2</a>, obtained through the <a href="https://www.legacysurvey.org/viewer/?ra=180.402&amp;dec=-65.147&amp;layer=decaps2&amp;zoom=13">Legacy Surveys viewer</a>, with four NIRCam mosaics from <a href="https://www.stsci.edu/jwst-program-info/download/jwst/pdf/5552/">Webb program 5552, observation 6</a>, taken on April 7, 2025. The comparison changes wavelength. It does not measure motion.</p>
- <p>The two intermediate views tint single filters. In the composite, F200W contributes blue, F360M green and F480M red. Strong F212N emission adds warmth. The colors translate infrared light into visible hues.</p>
- <p>I reduced readout stripes and interpolated enclosed bad pixels from their neighbors before registration. About 0.056% of grid positions have a repaired nearest sample in at least one Webb filter. Ground-based stars remain softer at the same scale.</p></section>
-</article>
-</main>
+<section><h2>Why stars are born in the cold</h2>
+<p>The first clue is the tiny pale fan below the middle of the dark patch. Something inside this cloud is already shining.</p>
+<p>In the cold gas around it, astronomers measured a temperature of <a href="https://doi.org/10.1086/303642">11 degrees above absolute zero</a>. Cold molecules move more slowly. At the same density they exert less pressure, so gravity has an easier time pulling a dense pocket of gas together.</p>
+<p>There’s no magic temperature at which a star switches on. A collapsing pocket heats up as it shrinks. Eventually a young star can shine just from gas falling onto it, long before hydrogen starts to fuse. Our Sun grew inside a cloud this way. In BHR 71 we can follow the work of two young stars, IRS 1 and IRS 2.</p></section>
+<section><h2>1% smoke, 99% invisible gas</h2>
+<p>One early estimate put the mass of the cloud at about 40 Suns. Most of that mass is hydrogen and helium, which let visible starlight pass through. In a typical cloud like this, roughly one part in a hundred is dust. That small share does most of the hiding.</p>
+<p>Imagine smoke made of tiny grains of rock and carbon. In the cold, molecules stick to their surfaces. Webb has found <a href="https://science.nasa.gov/mission/webb/science-overview/science-explainers/webbs-star-formation-discoveries/">water, carbon dioxide and methanol ice in cold clouds</a>. Methanol is a simple alcohol. The view here shows the effect of dust along the line of sight. It can’t tell us the recipe of the ice on each grain.</p>
+<p>Switch to 2.0 microns. Longer waves of light get past more of those grains. Stars behind the cloud appear where the visible image looked empty. Even Webb still sees a dark lane through the middle.</p></section>
+<section><h2>A tunnel of light and a wall of fire</h2>
+<p>Look at the smooth blue and gold fan below IRS 1. Flowing gas has hollowed out a tunnel. Starlight scatters off its walls, the way a flashlight lights up the inside of a snow cave. The smaller orange fan just to the right belongs to IRS 2. The rings mark the bright regions around the buried stars.</p>
+<p>Follow the jagged coral ribbons toward the upper right. Magnetic fields help direct gas away from a growing star along its rotation axis. Jets like these can travel hundreds of thousands of kilometres an hour. When fast gas hits slower material, a shock heats the gas until it glows.</p>
+<p><a href="https://doi.org/10.3847/1538-4357/aaef87">Radio observations distinguish the two flows</a>. <a href="https://www.aanda.org/articles/aa/pdf/2017/02/aa29451-16.pdf">Herschel measured shocked gas in BHR 71</a>. The red in this portrait is a color choice, so a red patch alone doesn’t measure speed, temperature or magnetism.</p></section>
+<section><h2>One sky, six views</h2>
+<p>Compare the smooth cavity in F200W with the broken arcs in F212N. That narrow filter picks up light from excited hydrogen molecules as well as scattered starlight. In F480M the arcs stand out against a quieter field of stars.</p>
+<div class="strip">
+ <a href="assets/bhr-71/optical-2794.webp"><img src="assets/bhr-71/optical-768.webp" alt="Visible silhouette" loading="lazy">DECaPS2 · g</a>
+ <a href="assets/bhr-71/f200w-2794.webp"><img src="assets/bhr-71/f200w-768.webp" alt="Webb 2 micron view" loading="lazy">F200W</a>
+ <a href="assets/bhr-71/f212.webp"><img src="assets/bhr-71/f212.webp" alt="Webb 2.12 micron knots" loading="lazy">F212N</a>
+ <a href="assets/bhr-71/f360m-2794.webp"><img src="assets/bhr-71/f360m-768.webp" alt="Webb 3.6 micron cavities" loading="lazy">F360M</a>
+ <a href="assets/bhr-71/f480.webp"><img src="assets/bhr-71/f480.webp" alt="Webb 4.8 micron outflow" loading="lazy">F480M</a>
+ <a href="assets/bhr-71/jwst_ir-2794.webp"><img src="assets/bhr-71/jwst_ir-768.webp" alt="Finished four-band portrait" loading="lazy">Final Master</a>
+</div></section>
+<section><h2>How I made this</h2>
+<p>I compared the g, r, i and z bands from <a href="https://decaps.skymaps.info/">DECaPS2</a>, taken with the Dark Energy Camera in Chile and retrieved through the <a href="https://www.legacysurvey.org/viewer/?ra=180.402&amp;dec=-65.147&amp;layer=decaps2&amp;zoom=13">Legacy Surveys viewer</a>. I chose the shortest band, g, because it shows the least light escaping through the dust. I used one brightness curve across the entire field.</p>
+<p>The Webb data come from <a href="https://www.stsci.edu/jwst-program-info/download/jwst/pdf/5552/">program 5552, observation 6</a>, taken April 7, 2025. I mapped F200W toward blue, F360M toward green and F480M toward red, adding warmth from strong F212N emission. I reduced readout stripes, removed stray spikes from an off-frame star and softened color noise while keeping fine brightness detail.</p>
+<p>I repaired gaps using neighboring samples before alignment. About 0.056% of positions on the shared grid have a repaired nearest sample in at least one Webb band. No AI upscaling, painting or cloning was used.</p>
+<p>I checked the finished master against 42 stars held out of the final adjustment. The median offset was 0.36 Webb pixels. Individual stars differed by a median of 1.38 Webb pixels, about 0.16 of a ground-based pixel. The image spans about one light-year at the cloud’s distance. The animation changes wavelength and magnification, not time.</p></section>
+</article></main>
 <footer class="foot"><a href="../case-studies.html">Spotlights</a></footer>
-<script id="viewer-config" type="application/json">
-{
-  "base": "assets/bhr-71/optical.dzi",
-  "states": {
-    "short": "assets/bhr-71/f200w.dzi",
-    "medium": "assets/bhr-71/f360m.dzi",
-    "webb": "assets/bhr-71/jwst_ir.dzi"
-  },
-  "layers": [
-    {
-      "id": "short",
-      "label": "2.0 µm"
-    },
-    {
-      "id": "medium",
-      "label": "3.6 µm"
-    },
-    {
-      "id": "webb",
-      "label": "Webb color"
-    }
-  ],
-  "initial": {
-    "layers": [
-      "webb"
-    ],
-    "amount": 100
-  },
-  "slider": {
-    "from": "Optical",
-    "to": "Infrared"
-  },
-  "captions": {
-    "base": "DECaPS2 · g, r, i, z",
-    "short": "Webb · F200W · 2.0 µm",
-    "medium": "Webb · F360M · 3.6 µm",
-    "webb": "Webb · F200W, F212N, F360M, F480M · 2.0–4.8 µm"
-  },
-  "downloads": {
-    "name": "bhr-71",
-    "files": {
-      "base": {
-        "native": "assets/bhr-71/optical-full.webp",
-        "full": "assets/bhr-71/optical-2794.webp",
-        "hd": "assets/bhr-71/optical-1536.webp"
-      },
-      "short": {
-        "native": "assets/bhr-71/f200w-full.webp",
-        "full": "assets/bhr-71/f200w-2794.webp",
-        "hd": "assets/bhr-71/f200w-1536.webp"
-      },
-      "medium": {
-        "native": "assets/bhr-71/f360m-full.webp",
-        "full": "assets/bhr-71/f360m-2794.webp",
-        "hd": "assets/bhr-71/f360m-1536.webp"
-      },
-      "webb": {
-        "native": "assets/bhr-71/jwst_ir-full.webp",
-        "full": "assets/bhr-71/jwst_ir-2794.webp",
-        "hd": "assets/bhr-71/jwst_ir-1536.webp"
-      }
-    }
-  }
-}
-</script>
 <script src="vendor/openseadragon-6.1.1.min.js"></script>
-<script src="../story-viewer.js?v=20261215"></script>
-<script>
-// A wavelength is a complete view. Keep the shared viewer's slider and zoom.
-const box = document.querySelector('.viewer-layers');
-box.addEventListener('click', event => {
-  const button = event.target.closest('button');
-  if (!button) return;
-  const slider = box.querySelector('input');
-  if (slider.value === '0') {
-    slider.value = '100';
-    slider.dispatchEvent(new Event('input'));
-    if (button.getAttribute('aria-pressed') === 'true') {
-      event.stopPropagation();
-      return;
-    }
-  }
-  if (button.getAttribute('aria-pressed') === 'true') return;
-  const previous = box.querySelector('button[aria-pressed="true"]');
-  if (previous) previous.click();
-}, true);
-</script>
-</body>
-</html>
+<script src="bhr-71.js" type="module"></script>
+</body></html>
