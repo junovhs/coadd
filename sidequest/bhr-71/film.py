@@ -20,9 +20,20 @@ end = 300
 cv2.setNumThreads(4)
 
 
+def font(names, size):
+    for name in names:
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            pass
+    raise OSError("No caption font found: " + ", ".join(names))
+
+
 def hud():
-    title = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 86)
-    meta = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 57)
+    title = font(["C:/Windows/Fonts/segoeuib.ttf",
+                  "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"], 86)
+    meta = font(["C:/Windows/Fonts/segoeui.ttf",
+                 "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"], 57)
     width = (
         max(
             int(font.getlength(line))

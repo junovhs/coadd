@@ -63,14 +63,25 @@ export function nativeRender({ metadata, folder, settings, layers, layerOrder, s
         planes, vis, nativePatch, colorPatch: repairs, clean, mono, grade: makeGrade(settings, metadata.skyStep) });
     });
     let ready;
-    frame.render = async (row, count) => {
+    frame.render = async (row, count, x0 = 0, x1 = width) => {
       const paint = await (ready ??= prepare());
       const out = paint(row, count);
       if (!mono) {
         const [layer] = regionLayers(row, count);
         for (let j = 3; j < out.length; j += 4) out[j] *= visibility(layer, (j - 3) / 4);
       }
-      return applyTone(out,tone);
+      const toned = applyTone(out,tone);
+      // The 100% view asks for its visible columns only.
+      const colStart = Math.max(0, Math.min(width, x0 | 0));
+      const colEnd = Math.max(colStart, Math.min(width, x1 | 0));
+      if (colStart === 0 && colEnd === width) return toned;
+      const rows = toned.length / (width * 4);
+      const span = colEnd - colStart;
+      const cropped = new Uint8ClampedArray(rows * span * 4);
+      for (let y = 0; y < rows; y++) {
+        cropped.set(toned.subarray((y * width + colStart) * 4, (y * width + colEnd) * 4), y * span * 4);
+      }
+      return cropped;
     };
   }
   return frame;

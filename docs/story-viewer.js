@@ -206,7 +206,9 @@
   /* ---------- On-image zoom controls: badge, slider, readout ---------- */
   function zoomControls(zoom, home) {
     const stage = $(".viewer-stage");
-    const size = baseItem.getContentSize();
+    // Layers may be tiled at different sizes; report the most detailed one.
+    const size = [baseItem, ...stateItems.values()].map((item) => item.getContentSize())
+      .reduce((a, b) => (b.x > a.x ? b : a));
     const fmt = (n) => Math.round(n).toLocaleString("en-US");
     const vp = viewer.viewport;
     const lo = () => vp.getHomeZoom(), hi = () => vp.getMaxZoom();

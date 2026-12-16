@@ -31,7 +31,8 @@
    <div class="viewer-zoom" role="group" aria-label="Zoom"><button class="pill" type="button" data-zoom="out" aria-label="Zoom out">−</button><button class="pill" type="button" data-zoom="in" aria-label="Zoom in">+</button><button class="pill" type="button" data-zoom="home">Full frame</button></div>
    <div class="dl"><button class="btn gold" type="button" aria-expanded="false" aria-haspopup="true">Download</button>
     <div class="dl-menu" hidden><p>Full frame, as set in the viewer <span class="dl-view"></span></p>
-     <a data-size="full" data-dims="2794x2402" href="assets/bhr-71/jwst_ir-2794.webp" download>Large <span>2,794 × 2,402</span></a>
+     <a data-size="native" data-dims="11176x9608" href="assets/bhr-71/jwst_ir-full.webp" download>Full resolution <span>11,176 × 9,608</span></a>
+     <a data-size="full" data-dims="2794x2402" href="assets/bhr-71/jwst_ir-2794.webp" download>Medium <span>2,794 × 2,402</span></a>
      <a data-size="hd" data-dims="1536x1320" href="assets/bhr-71/jwst_ir-1536.webp" download>Small <span>1,536 × 1,320</span></a>
     </div>
    </div>
@@ -67,19 +68,11 @@
 <footer class="foot"><a href="../case-studies.html">Spotlights</a></footer>
 <script id="viewer-config" type="application/json">
 {
-  "base": {
-    "image": "assets/bhr-71/optical-2794.webp"
-  },
+  "base": "assets/bhr-71/optical.dzi",
   "states": {
-    "short": {
-      "image": "assets/bhr-71/f200w-2794.webp"
-    },
-    "medium": {
-      "image": "assets/bhr-71/f360m-2794.webp"
-    },
-    "webb": {
-      "image": "assets/bhr-71/jwst_ir-2794.webp"
-    }
+    "short": "assets/bhr-71/f200w.dzi",
+    "medium": "assets/bhr-71/f360m.dzi",
+    "webb": "assets/bhr-71/jwst_ir.dzi"
   },
   "layers": [
     {
@@ -115,18 +108,22 @@
     "name": "bhr-71",
     "files": {
       "base": {
+        "native": "assets/bhr-71/optical-full.webp",
         "full": "assets/bhr-71/optical-2794.webp",
         "hd": "assets/bhr-71/optical-1536.webp"
       },
       "short": {
+        "native": "assets/bhr-71/f200w-full.webp",
         "full": "assets/bhr-71/f200w-2794.webp",
         "hd": "assets/bhr-71/f200w-1536.webp"
       },
       "medium": {
+        "native": "assets/bhr-71/f360m-full.webp",
         "full": "assets/bhr-71/f360m-2794.webp",
         "hd": "assets/bhr-71/f360m-1536.webp"
       },
       "webb": {
+        "native": "assets/bhr-71/jwst_ir-full.webp",
         "full": "assets/bhr-71/jwst_ir-2794.webp",
         "hd": "assets/bhr-71/jwst_ir-1536.webp"
       }
@@ -135,7 +132,7 @@
 }
 </script>
 <script src="vendor/openseadragon-6.1.1.min.js"></script>
-<script src="../story-viewer.js?v=20261208b"></script>
+<script src="../story-viewer.js?v=20261215"></script>
 <script>
 // A wavelength is a complete view. Keep the shared viewer's slider and zoom.
 const box = document.querySelector('.viewer-layers');

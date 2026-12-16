@@ -1,0 +1,28 @@
+BHR 71 for coadd Studio
+=======================
+
+1. Unzip. You get a folder named bhr-71.
+2. Open Studio and drag the whole bhr-71 folder onto the page.
+   (Or click "Open Folder" and pick it.)
+3. Click "Load grade" and choose bhr-71-wip.grade.json to restore the
+   grade in progress.
+
+Contents
+- observation.json / observation.f32: 2,794 x 2,402 preview. Color planes
+  are F480M (+ H2 knots) / F360M / F200W, plus a luminance plane.
+- native-vis.f32: full 11,176 x 9,608 luminance on the F200W grid, used
+  for 100% view and "Export 11K".
+- native-repair.bin: empty on purpose (defects were repaired upstream).
+
+Fixes baked into these pixels
+- Two diffraction spikes from a bright star just north of the frame
+  (diagonal upper left, vertical near the right edge) fitted and subtracted
+  in every band.
+- Short row-correlated readout banding removed; faint sky lightly smoothed
+  by local signal-to-noise. Stars and nebula keep full detail.
+- 62 cosmic rays / hot pixels present in only one filter filled.
+- Color taken from channels smoothed over ~0.44 arcsec so diffraction-spike
+  ripples no longer alternate green/orange.
+
+Data: NASA, ESA, CSA / JWST program 5552 obs 6. Processing: Spencer Nunamaker.
+Rebuild from scratch: sidequest/bhr-71/README.md in github.com/junovhs/coadd.
