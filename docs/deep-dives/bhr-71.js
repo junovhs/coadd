@@ -68,19 +68,34 @@ async function story(){
     }
   }
   function tick(now){
-    t=(t+(now-stamp)/1000)%spec.duration;
+    t=(t+(now-stamp)*Number($('#speed').value)/1000)%spec.duration;
     stamp=now; paint(); raf=requestAnimationFrame(tick);
   }
   function pause(){
     cancelAnimationFrame(raf); running=false; play.textContent='Play story';
   }
   function seek(value){pause(); t=value; paint();}
-  spec.beats.forEach((beat,i)=>{
+  const chapters=['Blue and gold light in the cavity','Find IRS 1 and IRS 2','Where the gas hits the cloud'];
+  spec.stills.forEach((time,i)=>{
     const btn=document.createElement('button');
-    btn.className='pill';btn.textContent=beat[1];
-    btn.onclick=()=>seek(spec.stills[i-2]??beat[0]);
+    btn.className='chapter';
+    const img=new Image();
+    img.src=media+'chapter-'+i+'.webp'; img.alt='';
+    const title=document.createElement('strong');
+    title.textContent=spec.beats[i+2][1];
+    const hint=document.createElement('span');
+    hint.textContent=chapters[i];
+    btn.append(img,title,hint);
+    btn.onclick=()=>seek(time);
     stops.append(btn);
   });
+  function step(direction){
+    const frame=Math.round(t*30)+direction;
+    seek(Math.max(0,Math.min(spec.duration,frame/30)));
+  }
+  $('#back').onclick=()=>step(-1);
+  $('#forward').onclick=()=>step(1);
+  $('#speed').oninput=()=>{$('#rate').textContent=$('#speed').value+'×';stamp=performance.now();};
   play.onclick=()=>{
     if(running) return pause();
     running=true; play.textContent='Pause';stamp=performance.now();raf=requestAnimationFrame(tick);
@@ -115,7 +130,7 @@ function wipe(){
       item.setOpacity(name===key || (key==='split' && ['optical','jwst_ir'].includes(name))?1:0);
     }
     if(left)left.setClip(null);
-    handle.hidden=key!=='split';range.disabled=key!=='split';
+    handle.hidden=key!=='split';range.hidden=key!=='split';$('#labels').hidden=key!=='split';
     if(key==='split')clip();
     for(const btn of document.querySelectorAll('[data-view]'))btn.setAttribute('aria-pressed',btn.dataset.view===key);
   }
@@ -143,7 +158,16 @@ function wipe(){
   for(const btn of document.querySelectorAll('[data-view]')){
     btn.disabled=true; btn.onclick=()=>select(btn.dataset.view);
   }
-  handle.onpointerdown=e=>{handle.setPointerCapture(e.pointerId);e.preventDefault();};
+  // At home, dragging anywhere scrubs the comparison. At magnification,
+  // leave the field free to pan and move the split with its grip.
+  stage.addEventListener('pointerdown',e=>{
+    if(mode!=='split'||!right||e.button!==0)return;
+    if(!handle.contains(e.target) && viewer.viewport.getZoom(true)>viewer.viewport.getHomeZoom()*1.01)return;
+    e.stopPropagation();e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    range.value=100*clamp((e.clientX-stage.getBoundingClientRect().left)/stage.clientWidth);
+    clip();
+  },true);
   handle.onpointermove=e=>{
     if(!handle.hasPointerCapture(e.pointerId))return;
     range.value=100*clamp((e.clientX-stage.getBoundingClientRect().left)/stage.clientWidth);clip();

@@ -169,6 +169,37 @@ def pyramid(img, name):
     )
 
 
+def evidence():
+    # Display stretches of registered single-filter science data, before color mixing.
+    for band, knee, sky in [("200", 0.24, 0.065), ("360", 0.19, 0.04)]:
+        a = np.load(cache / (band + "proof.npy"))
+        light = np.arcsinh(np.maximum(a - sky, 0) / knee)
+        assert cv2.imwrite(
+            str(web / f"f{band}.webp"),
+            np.clip(5 + light * 46, 0, 255).astype("uint8"),
+            [cv2.IMWRITE_WEBP_QUALITY, 95],
+        )
+    assert cv2.imwrite(
+        str(web / "comparison.webp"),
+        cv2.imread(str(proof / "comparison.png")),
+        [cv2.IMWRITE_WEBP_QUALITY, 96],
+    )
+    img = cv2.imread(str(master))
+    poses = json.loads((web / "story.json").read_text(encoding="utf8"))["poses"]
+    for i, idx in enumerate((2, 4, 6)):
+        _, cx, cy, zoom = poses[idx]
+        dx = round(W / zoom / 2)
+        dy = round(dx * 0.56)
+        tile = cv2.resize(
+            img[cy - dy : cy + dy, cx - dx : cx + dx],
+            (660, 370),
+            interpolation=cv2.INTER_AREA,
+        )
+        assert cv2.imwrite(
+            str(web / f"chapter-{i}.webp"), tile, [cv2.IMWRITE_WEBP_QUALITY, 94]
+        )
+
+
 def build():
     img = cv2.imread(str(master))
     assert img.shape == (H, W, 3)
@@ -204,6 +235,7 @@ def build():
         img[800:6800, 3800:7800],
         [cv2.IMWRITE_WEBP_QUALITY, 96],
     )
+    evidence()
     pyramid(v, "optical")
     pyramid(img, "jwst_ir")
 
