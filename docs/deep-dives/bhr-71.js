@@ -4,26 +4,36 @@ const clamp = x => Math.min(1, Math.max(0,x));
 const smooth = x => { x=clamp(x); return x*x*(3-2*x); };
 // The standalone exports use the same timeline in native pixels.
 export function drawStory(canvas, spec, visible, webb, time) {
-  const c=canvas.getContext("2d"), W=canvas.width, H=Math.round(W*9608/11176);
+  const c=canvas.getContext("2d"), W=canvas.width, H=Math.round(W*680/600);
   const {poses,beats}=spec;
   const i=Math.max(1,poses.findIndex(p=>p[0]>=time));
   const a=poses[i-1], b=poses[i];
-  const f=smooth((time-a[0])/(b[0]-a[0]));
+  // Reach the close-up earlier and leave time to inspect it at rest.
+  const f=smooth((time-a[0])/(.68*(b[0]-a[0])));
   const z=a[3]*Math.pow(b[3]/a[3],f);
   const x=a[1]+(b[1]-a[1])*f, y=a[2]+(b[2]-a[2])*f;
 
-  c.setTransform(1,0,0,1,0,0);
+  // Preserve the full north-south extent and crop both bands identically.
+  const top=Math.round(W*.20);
+  const span=9608*W/H;
+  const sample=(image)=>{
+    const width=span*image.width/(11176*z), height=image.height/z;
+    c.drawImage(image,x*image.width/11176-width/2,y*image.height/9608-height/2,
+                width,height,0,0,W,H);
+  };
+  c.setTransform(1,0,0,1,0,top);
+  c.save();
+  c.beginPath(); c.rect(0,0,W,H); c.clip();
   c.imageSmoothingQuality='high';
   c.globalAlpha=1;
-  const sx=(x/11176-.5/z)*webb.width, sy=(y/9608-.5/z)*webb.height;
-  c.drawImage(webb,sx,sy,webb.width/z,webb.height/z,0,0,W,H);
+  sample(webb);
   const [startIn,full,back,finish]=spec.wipe;
   const fraction=Math.min(smooth((time-startIn)/(full-startIn)),smooth((finish-time)/(finish-back)));
   if(fraction>0){
     const edge=Math.round(fraction*W);
     c.save();
     c.beginPath(); c.rect(0,0,edge,H); c.clip();
-    c.drawImage(visible,0,0,W,H);
+    sample(visible);
     c.restore();
     if(fraction<1){
       c.save();
@@ -39,27 +49,31 @@ export function drawStory(canvas, spec, visible, webb, time) {
       c.stroke(); c.restore();
     }
   }
-  c.setTransform(W/393,0,0,W/393,0,0);
-  const scale=393*z/11176;
+  c.setTransform(W/393,0,0,W/393,0,top);
+  const scale=393*z/span;
   const screen=([u,v])=>[196.5+(u-x)*scale,H/W*196.5+(v-y)*scale];
   drawFeatures(c,spec,time,screen,scale);
+  c.restore();
+  c.setTransform(W/393,0,0,W/393,0,0);
   const index=beats.findLastIndex(beat=>beat[0]<=time);
   const [,eyebrow,title,subtitle,meta]=beats[index];
   const gold='#ffbf55', ink='#020306', gray='#b5b8c4';
   c.save();
-  c.fillStyle=ink; c.fillRect(0,0,258,63);
-  c.fillStyle=gold; c.fillRect(0,0,2.3,63);
-  c.font='bold 11px Arial'; c.letterSpacing='.6px'; c.fillText(eyebrow,9,14);
-  c.letterSpacing='-.45px'; c.font='bold 22px Arial';
-  c.fillStyle='#fff'; c.fillText(title,8,37,242);
-  c.letterSpacing='0px'; c.font='15px Arial'; c.fillStyle='#e6e8ef';
-  c.fillText(subtitle,9,55,240);
+  const header=top*393/W;
+  c.fillStyle=ink; c.fillRect(0,0,393,header);
+  c.fillStyle=gold; c.fillRect(0,0,3,header);
+  c.font='bold 12px Arial'; c.letterSpacing='.8px'; c.fillText(eyebrow,15,17);
+  c.letterSpacing='-.65px'; c.font='bold 26px Arial';
+  c.fillStyle='#fff'; c.fillText(title,14,45,365);
+  c.letterSpacing='0px'; c.font='17px Arial'; c.fillStyle='#e6e8ef';
+  c.fillText(subtitle,15,66,362);
 
   // Below the uncropped field, show projected distance at the cloud and
   // elapsed film time. The ticks are story beats, not observation epochs.
-  c.translate(0,H*393/W);
-  c.fillStyle=ink; c.fillRect(0,-.15,393,60);
-  const au=z<1.9?10000:z<4?5000:2000;
+  c.translate(0,header+H*393/W);
+  c.fillStyle=ink; c.fillRect(0,-.15,393,64);
+  c.translate(0,2);
+  const au=z<1.55?10000:z<3.3?5000:z<6?2000:1000;
   const bar=au*scale/(.03122896*184);
   c.fillStyle=gray;
   c.fillRect(14,15,bar,1);

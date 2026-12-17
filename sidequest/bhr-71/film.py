@@ -26,12 +26,12 @@ class Local(SimpleHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/html")
         self.end_headers()
-        self.wfile.write(b'<canvas width="1200" height="1200"></canvas>')
+        self.wfile.write(b'<canvas width="1200" height="1792"></canvas>')
 
 
 def make_gif(spec, page):
     # Feed lossless frames directly to the GIF palette and encoder.
-    frames = Path("cache/gif-frames")
+    frames = Path("cache/portrait-frames")
     frames.mkdir(parents=True, exist_ok=True)
     fps = 20
     count = spec["duration"] * fps
@@ -50,7 +50,7 @@ def make_gif(spec, page):
         "-i",
         str(frames / "%04d.png"),
     ]
-    vf = f"trim=end_frame={count},scale=430:430:flags=lanczos"
+    vf = f"trim=end_frame={count},scale=600:896:flags=lanczos"
     palette = frames / "palette.png"
     output = frames / "bhr71-story.gif"
     subprocess.run(
@@ -72,6 +72,12 @@ def make_gif(spec, page):
         check=True,
     )
 
+    # Gifsicle 1.96 optimizes the moving star field after palette mapping.
+    packed = frames / "packed.gif"
+    subprocess.run(
+        ["gifsicle", "--lossy=72", str(output), "-o", str(packed)], check=True
+    )
+    packed.replace(output)
     if output.stat().st_size >= 20_000_000:
         raise ValueError("GIF must be under 20 MB")
     with Image.open(output) as gif:
@@ -104,14 +110,14 @@ def main():
         }""",
             spec,
         )
-        sheet = Image.new("RGB", (430 * 3 + 16, 430), "#22242a")
+        sheet = Image.new("RGB", (430 * 3 + 16, 642), "#22242a")
         for i, t in enumerate(spec["stills"]):
             p = proof / (["tunnel", "twins", "impact"][i] + ".png")
             p.write_bytes(base64.b64decode(page.evaluate("t=>frame(t)", t)))
             sheet.paste(
                 Image.open(p)
                 .convert("RGB")
-                .resize((430, 430), Image.Resampling.LANCZOS),
+                .resize((430, 642), Image.Resampling.LANCZOS),
                 (438 * i, 0),
             )
         sheet.save(proof / "callouts.png")
