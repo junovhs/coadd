@@ -33,7 +33,7 @@ def make_gif(spec, page):
     # Feed lossless frames directly to the GIF palette and encoder.
     frames = Path("cache/gif-frames")
     frames.mkdir(parents=True, exist_ok=True)
-    fps = 12
+    fps = 20
     count = spec["duration"] * fps
     for n in range(count):
         data = page.evaluate("t=>frame(t)", n / fps)
@@ -50,8 +50,9 @@ def make_gif(spec, page):
         "-i",
         str(frames / "%04d.png"),
     ]
-    vf = f"trim=end_frame={count},scale=552:474:flags=lanczos"
+    vf = f"trim=end_frame={count},scale=440:378:flags=lanczos"
     palette = frames / "palette.png"
+    output = frames / "bhr71-story.gif"
     subprocess.run(
         inputs
         + ["-vf", vf + ",palettegen=max_colors=256", "-frames:v", "1", str(palette)],
@@ -66,10 +67,21 @@ def make_gif(spec, page):
             f"[0:v]{vf}[a];[a][1:v]paletteuse=dither=bayer:bayer_scale=2:diff_mode=rectangle",
             "-loop",
             "0",
-            str(web / "bhr71-story.gif"),
+            str(output),
         ],
         check=True,
     )
+
+    if output.stat().st_size >= 20_000_000:
+        raise ValueError("GIF must be under 20 MB")
+    with Image.open(output) as gif:
+        if gif.n_frames != count or gif.info.get("loop") != 0:
+            raise ValueError("Expected all frames in an infinite loop")
+        for n in range(count):
+            gif.seek(n)
+            if gif.info.get("duration") != 1000 // fps:
+                raise ValueError(f"Unexpected duration for frame {n}")
+    output.replace(web / output.name)
 
 
 def main():
@@ -92,15 +104,15 @@ def main():
         }""",
             spec,
         )
-        sheet = Image.new("RGB", (393 * 3 + 16, 338), "#22242a")
+        sheet = Image.new("RGB", (430 * 3 + 16, 370), "#22242a")
         for i, t in enumerate(spec["stills"]):
             p = proof / (["tunnel", "twins", "impact"][i] + ".png")
             p.write_bytes(base64.b64decode(page.evaluate("t=>frame(t)", t)))
             sheet.paste(
                 Image.open(p)
                 .convert("RGB")
-                .resize((393, 338), Image.Resampling.LANCZOS),
-                (401 * i, 0),
+                .resize((430, 370), Image.Resampling.LANCZOS),
+                (438 * i, 0),
             )
         sheet.save(proof / "callouts.png")
         if "--export" in sys.argv:

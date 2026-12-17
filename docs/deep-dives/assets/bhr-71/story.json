@@ -1,34 +1,34 @@
 {
   "redditTitle": "11 degrees above absolute zero, a pitch-black cloud of dust and gas, 600 light-years away, collapses to birth twin stars tearing it open from the inside with searing-hot magnetic jets (Visible light vs. James Webb) [OC]",
-  "duration": 21,
+  "duration": 19,
   "beats": [
     [0, "Webb", "Twin stars inside a dark cloud", "BHR 71 · 600 light-years away", "Webb · NIRCam · 2.0–4.8 µm"],
     [0.5, "The void", "Where did the stars go?", "Icy dust blocks the visible light", "DECaPS2 · g, r, i  →  Webb · infrared"],
     [2, "Optical", "A cloud just 11 K above absolute zero", "Dust hides the stars behind it", "DECam · g, r, i · optical"],
     [2.9, "Return", "Thousands of stars reappear", "Infrared light gets through the dust", "DECaPS2 · optical  →  Webb · 2.0–4.8 µm"],
     [5.1, "Carved tunnel", "A tunnel carved by IRS 1", "Starlight scatters off the hollow walls", "Webb · NIRCam · 2.0–4.8 µm"],
-    [9.1, "Twin stars", "Twin newborn stars", "Two buried stars drive two outflows", "Webb · NIRCam · 2.0–4.8 µm"],
-    [12.9, "Jet impacts", "Searing-hot magnetic jets", "Slamming into the dark cloud wall", "Webb · NIRCam · 2.0–4.8 µm"],
-    [17.5, "Webb", "Twin stars inside a dark cloud", "BHR 71 · 600 light-years away", "Webb · NIRCam · 2.0–4.8 µm"]
+    [8.65, "Twin stars", "Twin newborn stars", "Two buried stars drive two outflows", "Webb · NIRCam · 2.0–4.8 µm"],
+    [12.15, "Jet impacts", "Searing-hot magnetic jets", "Slamming into the dark cloud wall", "Webb · NIRCam · 2.0–4.8 µm"],
+    [16.2, "Webb", "Twin stars inside a dark cloud", "BHR 71 · 600 light-years away", "Webb · NIRCam · 2.0–4.8 µm"]
   ],
   "poses": [
     [0, 5588, 4804, 1],
     [5.1, 5588, 4804, 1],
-    [7.4, 5430, 5190, 4.3],
-    [9.1, 5430, 5190, 4.3],
-    [11.1, 5810, 4820, 7.2],
-    [12.9, 5810, 4820, 7.2],
-    [15.6, 6550, 2690, 3.15],
-    [17.5, 6650, 2550, 3.15],
-    [20.35, 5588, 4804, 1],
-    [21, 5588, 4804, 1]
+    [6.95, 5430, 5190, 4.3],
+    [8.65, 5430, 5190, 4.3],
+    [10.25, 5810, 4820, 7.2],
+    [12.15, 5810, 4820, 7.2],
+    [14.25, 6550, 2690, 3.15],
+    [16.2, 6550, 2690, 3.15],
+    [18.55, 5588, 4804, 1],
+    [19, 5588, 4804, 1]
   ],
   "rings": [
-    [10.45, 12.9, 5585, 4880, 114, "IRS 1"],
-    [10.45, 12.9, 6145, 4895, 110, "IRS 2"],
-    [14.85, 17.5, 6560, 2760, 500, ""]
+    [9.8, 12.15, 5585, 4880, 114, "IRS 1"],
+    [9.8, 12.15, 6145, 4895, 110, "IRS 2"],
+    [13.75, 16.2, 6560, 2760, 500, ""]
   ],
-  "stills": [8.1, 11.8, 16.35],
+  "stills": [7.8, 11.15, 15.35],
   "wipe": [0, 2.0, 2.75, 4.75],
-  "tunnel": [6.75, 9.1, [[[5510, 4860], [5400, 4920], [5050, 5340], [4820, 5610]], [[5680, 4900], [5680, 5100], [5640, 5460], [5490, 5670]]]]
+  "tunnel": [6.5, 8.65, [[[5510, 4860], [5400, 4920], [5050, 5340], [4820, 5610]], [[5680, 4900], [5680, 5100], [5640, 5460], [5490, 5670]]]]
 }

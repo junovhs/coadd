@@ -12,9 +12,9 @@
 .field{width:100%;background:#080a0e;color:#eee;border-block:1px solid #2b2e34;margin:0 auto 1.5rem}
 #inspection{display:grid;grid-template-columns:minmax(0,1fr) clamp(19rem,27vw,26rem);margin:auto;max-width:120rem;background:#0e1015}
 #wipe{position:relative;overflow:hidden;touch-action:none;align-self:center;aspect-ratio:11176/9608;width:100%;margin:auto;background:#050608}
-#sky,#before,#before img,#fallback{position:absolute;inset:0;width:100%;height:100%}
+#sky,#marks,#before,#before img,#fallback{position:absolute;inset:0;width:100%;height:100%}
 #fallback{object-fit:contain}
-#before,#fallback{pointer-events:none}
+#before,#fallback,#marks{pointer-events:none}
 #before{clip-path:inset(0 55% 0 0);overflow:hidden}
 #before img{transform-origin:0 0;max-width:none}
 #grip{position:absolute;left:45%;inset-block:0;width:40px;transform:translateX(-50%);cursor:ew-resize;touch-action:none;background:linear-gradient(to right,transparent 19px,#ffcd72 19px 21px,transparent 21px)}
@@ -87,6 +87,7 @@
   <div id="wipe">
    <img id="fallback" src="assets/bhr-71/jwst_ir-1536.webp" alt="Twin outflows in the Webb infrared portrait">
    <div id="sky"></div>
+   <canvas id="marks" hidden aria-hidden="true"></canvas>
    <div id="before"><img src="assets/bhr-71/gri-2794.webp" alt="BHR 71 in DECaPS2 optical light" fetchpriority="high"></div>
    <div id="grip" tabindex="0" role="slider" aria-label="Optical share of the field" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45"></div>
   </div>
@@ -114,7 +115,7 @@
   <a data-size="full" href="assets/bhr-71/bhr-71-native-master.png" download>Full Master<small>11,176 × 9,608</small><small>PNG · 80.7 MiB</small></a>
   <a data-size="8k" href="assets/bhr-71/bhr-71-7680.jpg" download>8K<small>7,680 px</small><small>JPEG · 11.8 MiB</small></a>
   <a href="assets/bhr-71/bhr-71-1920.jpg" download>1080p<small>1,920 px</small><small>JPEG · 1.6 MiB</small></a>
-  <a href="assets/bhr-71/bhr71-story.gif" download>Looping GIF<small>Webb ↔ optical</small><small>21 s · 24.5 MiB</small></a>
+  <a href="assets/bhr-71/bhr71-story.gif" download>Looping GIF<small>Webb ↔ optical</small><small>19 s · 20 fps · 18.45 MB</small></a>
  </nav>
 <dl class="quick">
  <div><dt>Distance</dt><dd>~600 light-years</dd><dd>In our own Milky Way</dd></div>
@@ -134,7 +135,7 @@
 <p>In the cold gas around it, astronomers measured a temperature of <a href="https://doi.org/10.1086/303642">11 degrees above absolute zero</a>. Cold molecules move more slowly. At the same density they exert less pressure, so gravity has an easier time pulling a dense pocket of gas together.</p>
 <p>As the pocket shrinks, it heats up. Gas falling onto the growing star releases enough energy to make it shine long before hydrogen begins to fuse. Our Sun grew inside a cloud this way. Here, two stars are growing together. Astronomers call them IRS 1 and IRS 2.</p></section>
 <section><h2>The blue tunnel and the red ribbons</h2>
-<p>Look at the smooth blue and gold fan below IRS 1. Flowing gas has hollowed out a tunnel. Starlight scatters off its walls, the way a flashlight lights up the inside of a snow cave. The smaller orange fan just to the right belongs to IRS 2. In the GIF, dashed lines trace the larger opening and two circles mark the bright regions around the buried stars.</p>
+<p>Look at the smooth blue and gold fan below IRS 1. Flowing gas has hollowed out a tunnel. Starlight scatters off its walls, the way a flashlight lights up the inside of a snow cave. The smaller orange fan just to the right belongs to IRS 2. In the close-ups and the GIF, dashed lines trace the larger opening and two circles mark the bright regions around the buried stars.</p>
 <p>Follow the jagged coral ribbons toward the upper right. As each young star draws gas from a spinning disk, magnetic fields help launch jets along the poles. Jets like these can travel hundreds of thousands of kilometres an hour. When fast gas hits slower material, a shock heats the gas until it glows.</p>
 <p><a href="https://doi.org/10.3847/1538-4357/aaef87">Radio observations distinguish the two flows</a>. <a href="https://www.aanda.org/articles/aa/pdf/2017/02/aa29451-16.pdf">Herschel measured shocked gas in BHR 71</a>. The red in this portrait is a color choice, so a red patch alone doesn’t measure speed, temperature or magnetism.</p></section>
 <section><h2>One sky, six views</h2>

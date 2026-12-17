@@ -5,7 +5,7 @@ const smooth = x => { x=clamp(x); return x*x*(3-2*x); };
 // The standalone exports use the same timeline in native pixels.
 export function drawStory(canvas, spec, visible, webb, time) {
   const c=canvas.getContext("2d"), W=canvas.width, H=canvas.height;
-  const {poses,beats,rings}=spec;
+  const {poses,beats}=spec;
   const i=Math.max(1,poses.findIndex(p=>p[0]>=time));
   const a=poses[i-1], b=poses[i];
   const f=smooth((time-a[0])/(b[0]-a[0]));
@@ -42,6 +42,20 @@ export function drawStory(canvas, spec, visible, webb, time) {
   c.setTransform(W/393,0,0,W/393,0,0);
   const scale=393*z/11176;
   const screen=([u,v])=>[196.5+(u-x)*scale,H/W*196.5+(v-y)*scale];
+  drawFeatures(c,spec,time,screen,scale);
+  const index=beats.findLastIndex(beat=>beat[0]<=time);
+  const [, ,title,subtitle,meta]=beats[index];
+  c.fillStyle='#0b0d11'; c.fillRect(0,0,294,48);
+  c.fillStyle='#191c21'; c.fillRect(0,48,294,19);
+  c.fillStyle='#fff'; c.font='bold 14.6px Arial'; c.fillText(title,9,19,276);
+  c.fillStyle='#e8e8e9'; c.font='13.2px Arial'; c.fillText(subtitle,9,38,276);
+  c.fillStyle='#b6bbc3'; c.font='11.5px Arial'; c.fillText(meta,9,61,276);
+  return index;
+}
+
+
+// Use the same native-pixel geometry for the film and live Webb layer.
+function drawFeatures(c,spec,time,screen,scale){
   function outline(){
     c.strokeStyle='rgba(0,0,0,.85)'; c.lineWidth=2.9; c.stroke();
     c.strokeStyle='#ffdc84'; c.lineWidth=1.45; c.stroke();
@@ -58,7 +72,7 @@ export function drawStory(canvas, spec, visible, webb, time) {
     }
     c.restore();
   }
-  for(const [start,stop,cx,cy,r,label] of rings) {
+  for(const [start,stop,cx,cy,r,label] of spec.rings) {
     if(time<start || time>stop) continue;
     c.globalAlpha=smooth((time-start)/.38)*smooth((stop-time)/.3);
     const [u,v]=screen([cx,cy]);
@@ -72,16 +86,7 @@ export function drawStory(canvas, spec, visible, webb, time) {
     }
   }
   c.globalAlpha=1;
-  const index=beats.findLastIndex(beat=>beat[0]<=time);
-  const [, ,title,subtitle,meta]=beats[index];
-  c.fillStyle='#0b0d11'; c.fillRect(0,0,294,48);
-  c.fillStyle='#191c21'; c.fillRect(0,48,294,19);
-  c.fillStyle='#fff'; c.font='bold 14.6px Arial'; c.fillText(title,9,19,276);
-  c.fillStyle='#e8e8e9'; c.font='13.2px Arial'; c.fillText(subtitle,9,38,276);
-  c.fillStyle='#b6bbc3'; c.font='11.5px Arial'; c.fillText(meta,9,61,276);
-  return index;
 }
-
 
 function wipe() {
   const stage=$('#wipe'), grip=$('#grip'), before=$('#before'), block=$('#inspection');
@@ -93,6 +98,31 @@ function wipe() {
   });
   const vp=viewer.viewport;
   const places=[...document.querySelectorAll('.place')];
+  const marks=$('#marks');
+  let active=3, story;
+  fetch(media+'story.json').then(response=>response.json()).then(data=>{
+    story=data;
+    project();
+  }).catch(error=>console.error('Could not load BHR 71 guides',error));
+
+  function annotate(p,q){
+    if(!story || active===3)return;
+    const dpr=Math.min(3,window.devicePixelRatio||1);
+    const width=stage.clientWidth, height=stage.clientHeight;
+    if(marks.width!==Math.round(width*dpr) || marks.height!==Math.round(height*dpr)){
+      marks.width=Math.round(width*dpr);
+      marks.height=Math.round(height*dpr);
+    }
+    const c=marks.getContext('2d');
+    c.setTransform(dpr,0,0,dpr,0,0);
+    c.clearRect(0,0,width,height);
+    const scale=(q.x-p.x)/11176;
+    const screen=([u,v])=>[p.x+u*scale,p.y+v*scale];
+    // Suppress overlapping labels during the first part of a flight.
+    marks.style.opacity=active===1 ? smooth((560*scale-50)/42) : 1;
+    drawFeatures(c,story,story.stills[active],screen,scale);
+  }
+
   const details=[
     ['The carved tunnel','Look just below the bright waist. Light from IRS 1 bounces off dust along the walls of a hollow swept out by flowing gas. The faint optical fan traces the same opening.'],
     ['Twin newborn stars','IRS 1 lies at the tip of the blue fan. Look a little to the right for the smaller orange fan around IRS 2. Each young star drives its own flow of gas.'],
@@ -106,6 +136,7 @@ function wipe() {
     if(!item)return;
     const p=vp.pixelFromPoint(item.imageToViewportCoordinates(0,0,true),true);
     const q=vp.pixelFromPoint(item.imageToViewportCoordinates(11176,9608,true),true);
+    annotate(p,q);
     before.firstElementChild.style.transform=
       `translate3d(${p.x}px,${p.y}px,0) scale(${(q.x-p.x)/stage.clientWidth},${(q.y-p.y)/stage.clientHeight})`;
   }
@@ -149,6 +180,9 @@ function wipe() {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   function visit(i){
     const home=i===3;
+    active=i;
+    marks.hidden=home;
+    project();
     places.forEach((btn,k)=>btn.setAttribute('aria-pressed',k===i));
     [$('#feature').textContent,$('#note').textContent]=details[i];
     const instant=reduced.matches;
