@@ -2,14 +2,15 @@
   "redditTitle": "11 degrees above absolute zero, a pitch-black cloud of dust and gas, 600 light-years away, collapses to birth twin stars tearing it open from the inside with searing-hot magnetic jets (Visible light vs. James Webb) [OC]",
   "duration": 19,
   "beats": [
-    [0, "Webb", "Twin stars inside a dark cloud", "BHR 71 · 600 light-years away", "Webb · NIRCam · 2.0–4.8 µm"],
-    [0.5, "The void", "Where did the stars go?", "Icy dust blocks the visible light", "DECaPS2 · g, r, i  →  Webb · infrared"],
-    [2, "Optical", "A cloud just 11 K above absolute zero", "Dust hides the stars behind it", "DECam · g, r, i · optical"],
-    [2.9, "Return", "Thousands of stars reappear", "Infrared light gets through the dust", "DECaPS2 · optical  →  Webb · 2.0–4.8 µm"],
-    [5.1, "Carved tunnel", "A tunnel carved by IRS 1", "Starlight scatters off the hollow walls", "Webb · NIRCam · 2.0–4.8 µm"],
-    [8.65, "Twin stars", "Twin newborn stars", "Two buried stars drive two outflows", "Webb · NIRCam · 2.0–4.8 µm"],
-    [12.15, "Jet impacts", "Searing-hot magnetic jets", "Slamming into the dark cloud wall", "Webb · NIRCam · 2.0–4.8 µm"],
-    [16.2, "Webb", "Twin stars inside a dark cloud", "BHR 71 · 600 light-years away", "Webb · NIRCam · 2.0–4.8 µm"]
+    [0, "BHR 71 · 600 LY", "Two newborn stars", "Jets span a light-year", "Webb · 2.0–4.8 µm"],
+    [0.65, "VISIBLE LIGHT · DECaPS2", "Where did they go?", "Icy dust blocks the starlight", "DECam  /  Webb"],
+    [2, "BHR 71 · 11 K", "A hole in the sky?", "The cloud hides the stars", "DECam · g, r, i"],
+    [2.95, "INFRARED · JAMES WEBB", "Stars reappear", "Infrared gets through the dust", "DECam  /  Webb"],
+    [4.75, "INFRARED · JAMES WEBB", "Stars reappear", "Infrared gets through the dust", "Webb · 2.0–4.8 µm"],
+    [5.1, "IRS 1 · SCATTERED LIGHT", "A carved tunnel", "Light reflects off the walls", "Webb · 2.0–4.8 µm"],
+    [8.65, "BHR 71 · IRS 1 & IRS 2", "Twin newborn stars", "Each star drives its own jets", "Webb · 2.0–4.8 µm"],
+    [12.15, "MOLECULAR HYDROGEN", "Where jets hit", "Shocked gas lights up", "Webb · 2.0–4.8 µm"],
+    [16.2, "BHR 71 · 600 LY", "Two newborn stars", "Jets span a light-year", "Webb · 2.0–4.8 µm"]
   ],
   "poses": [
     [0, 5588, 4804, 1],

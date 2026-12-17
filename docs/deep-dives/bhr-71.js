@@ -4,7 +4,7 @@ const clamp = x => Math.min(1, Math.max(0,x));
 const smooth = x => { x=clamp(x); return x*x*(3-2*x); };
 // The standalone exports use the same timeline in native pixels.
 export function drawStory(canvas, spec, visible, webb, time) {
-  const c=canvas.getContext("2d"), W=canvas.width, H=canvas.height;
+  const c=canvas.getContext("2d"), W=canvas.width, H=Math.round(W*9608/11176);
   const {poses,beats}=spec;
   const i=Math.max(1,poses.findIndex(p=>p[0]>=time));
   const a=poses[i-1], b=poses[i];
@@ -44,12 +44,41 @@ export function drawStory(canvas, spec, visible, webb, time) {
   const screen=([u,v])=>[196.5+(u-x)*scale,H/W*196.5+(v-y)*scale];
   drawFeatures(c,spec,time,screen,scale);
   const index=beats.findLastIndex(beat=>beat[0]<=time);
-  const [, ,title,subtitle,meta]=beats[index];
-  c.fillStyle='#0b0d11'; c.fillRect(0,0,294,48);
-  c.fillStyle='#191c21'; c.fillRect(0,48,294,19);
-  c.fillStyle='#fff'; c.font='bold 14.6px Arial'; c.fillText(title,9,19,276);
-  c.fillStyle='#e8e8e9'; c.font='13.2px Arial'; c.fillText(subtitle,9,38,276);
-  c.fillStyle='#b6bbc3'; c.font='11.5px Arial'; c.fillText(meta,9,61,276);
+  const [,eyebrow,title,subtitle,meta]=beats[index];
+  const gold='#ffbf55', ink='#020306', gray='#b5b8c4';
+  c.save();
+  c.fillStyle=ink; c.fillRect(0,0,258,63);
+  c.fillStyle=gold; c.fillRect(0,0,2.3,63);
+  c.font='bold 11px Arial'; c.letterSpacing='.6px'; c.fillText(eyebrow,9,14);
+  c.letterSpacing='-.45px'; c.font='bold 22px Arial';
+  c.fillStyle='#fff'; c.fillText(title,8,37,242);
+  c.letterSpacing='0px'; c.font='15px Arial'; c.fillStyle='#e6e8ef';
+  c.fillText(subtitle,9,55,240);
+
+  // Below the uncropped field, show projected distance at the cloud and
+  // elapsed film time. The ticks are story beats, not observation epochs.
+  c.translate(0,H*393/W);
+  c.fillStyle=ink; c.fillRect(0,-.15,393,60);
+  const au=z<1.9?10000:z<4?5000:2000;
+  const bar=au*scale/(.03122896*184);
+  c.fillStyle=gray;
+  c.fillRect(14,15,bar,1);
+  for(const x of [14,14+bar])c.fillRect(x,12,1,7);
+  c.font='11px Arial'; c.fillText('≈ '+au.toLocaleString('en-US')+' AU',bar+22,19);
+  c.textAlign='right'; c.fillStyle='#e6e8ef'; c.font='14px Arial';
+  c.fillText(meta,379,20);
+  const progress=365*time/spec.duration;
+  c.fillStyle='#585960'; c.fillRect(14,30,365,1);
+  c.fillStyle=gold; c.fillRect(14,30,progress,1);
+  for(const t of [0,2,5.1,8.65,12.15,16.2,spec.duration]){
+    c.fillStyle=gray; c.beginPath(); c.arc(14+365*t/spec.duration,30.5,1.3,0,2*Math.PI); c.fill();
+  }
+  c.fillStyle=gold; c.beginPath(); c.arc(14+progress,30.5,2.8,0,2*Math.PI); c.fill();
+  c.font='11px Arial'; c.fillStyle=gray;
+  c.fillText('00:19',379,48);
+  c.textAlign='center'; c.fillText('VISIBLE LIGHT  /  INFRARED',196.5,48);
+  c.textAlign='left'; c.fillText('00:00',14,48);
+  c.restore();
   return index;
 }
 

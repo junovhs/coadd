@@ -26,7 +26,7 @@ class Local(SimpleHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/html")
         self.end_headers()
-        self.wfile.write(b'<canvas width="1200" height="1032"></canvas>')
+        self.wfile.write(b'<canvas width="1200" height="1200"></canvas>')
 
 
 def make_gif(spec, page):
@@ -50,7 +50,7 @@ def make_gif(spec, page):
         "-i",
         str(frames / "%04d.png"),
     ]
-    vf = f"trim=end_frame={count},scale=440:378:flags=lanczos"
+    vf = f"trim=end_frame={count},scale=430:430:flags=lanczos"
     palette = frames / "palette.png"
     output = frames / "bhr71-story.gif"
     subprocess.run(
@@ -104,14 +104,14 @@ def main():
         }""",
             spec,
         )
-        sheet = Image.new("RGB", (430 * 3 + 16, 370), "#22242a")
+        sheet = Image.new("RGB", (430 * 3 + 16, 430), "#22242a")
         for i, t in enumerate(spec["stills"]):
             p = proof / (["tunnel", "twins", "impact"][i] + ".png")
             p.write_bytes(base64.b64decode(page.evaluate("t=>frame(t)", t)))
             sheet.paste(
                 Image.open(p)
                 .convert("RGB")
-                .resize((430, 370), Image.Resampling.LANCZOS),
+                .resize((430, 430), Image.Resampling.LANCZOS),
                 (438 * i, 0),
             )
         sheet.save(proof / "callouts.png")
