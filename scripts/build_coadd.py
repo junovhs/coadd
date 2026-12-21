@@ -383,10 +383,10 @@ def studio_page(featured, featured_route):
 
 def published_images(page, plate):
     """The plate's own image files a visitor can download or that search engines are pointed to."""
-    linked = re.findall(r'href="/assets/plates/([^"?#]+)"', page)
-    hero = re.findall(r'<img\b[^>]*fetchpriority="high"[^>]*src="/assets/plates/([^"?#]+)"', page)
-    hero += re.findall(r'<img\b[^>]*src="/assets/plates/([^"?#]+)"[^>]*fetchpriority="high"', page)
-    hero += re.findall(r'<img\b[^>]*\bdata-publish\b[^>]*src="/assets/plates/([^"?#]+)"', page)
+    linked = re.findall(r'href="/assets/plates/([^"?#]+)(?:[?#][^"]*)?"', page)
+    hero = re.findall(r'<img\b[^>]*fetchpriority="high"[^>]*src="/assets/plates/([^"?#]+)(?:[?#][^"]*)?"', page)
+    hero += re.findall(r'<img\b[^>]*src="/assets/plates/([^"?#]+)(?:[?#][^"]*)?"[^>]*fetchpriority="high"', page)
+    hero += re.findall(r'<img\b[^>]*\bdata-publish\b[^>]*src="/assets/plates/([^"?#]+)(?:[?#][^"]*)?"', page)
     named = [path.removeprefix("/assets/plates/") for path in (plate.preview, plate.image)]
     return [path for path in dict.fromkeys(linked + hero + named) if Path(path).suffix.lower() in FORMATS]
 

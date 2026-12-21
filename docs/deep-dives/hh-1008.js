@@ -8,7 +8,7 @@ const W = 7680, H = 4160;
 function wipe() {
   const stage = $('#wipe'), grip = $('#grip'), before = $('#before'), block = $('#inspection');
   const viewer = OpenSeadragon({
-    id: 'sky', tileSources: media + 'jwst_ir.dzi', showNavigationControl: false,
+    id: 'sky', tileSources: media + 'jwst_ir-r2208.dzi', showNavigationControl: false,
     drawer: 'canvas', homeFillsViewer: true, visibilityRatio: 1, constrainDuringPan: true, minZoomImageRatio: 1,
     animationTime: 1.15, springStiffness: 4, blendTime: .12, immediateRender: true,
     gestureSettingsMouse: { clickToZoom: false }, gestureSettingsTouch: { clickToZoom: false }
@@ -37,7 +37,7 @@ function wipe() {
   viewer.addOnceHandler('tile-drawn', () => {
     const full = new Image();
     full.onload = () => { before.firstElementChild.src = full.src; project(); };
-    full.src = media + 'hubble-7680.webp';
+    full.src = media + 'hubble-7680.webp?v=r2208';
   });
   viewer.addHandler('resize', resize);
   viewer.addHandler('after-resize', () => {
