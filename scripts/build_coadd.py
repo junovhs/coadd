@@ -14,6 +14,8 @@ from urllib.request import urlopen
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
+from image_metadata import FORMATS, LICENSE, stamp
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -54,6 +56,7 @@ CARD = re.compile(r'<a class="work(?: wide)?" href="deep-dives/([a-z0-9-]+)\.htm
 ASSET_URL = re.compile(r"""(["'`])(?:deep-dives/|\./)?assets/""")
 PAGE_METADATA = re.compile(r'<title>.*?</title>|<meta (?:name="(?:description|robots|twitter:[^"]+)"|property="og:[^"]+")[^>]*>|<link rel="canonical"[^>]*>', re.S)
 PLATE_SOURCES = {
+    "hh-1008": ("HH 1008 pillar in the Carina Nebula (South Pillars)", "Hubble ACS/WFC F658N and JWST NIRCam", "Herbig–Haro object, PCYC 666, dust pillar, F162M, F164N, F444W, F470N, 2006–2025"),
     "bhr-71": ("BHR 71 in Musca", "DECaPS2 DECam and JWST NIRCam", "Bok globule, IRS 1, IRS 2, protostellar outflows"),
     "crab": ("Crab Nebula (M1)", "CFHT MegaCam, Hubble ACS and WFC3, Webb NIRCam and MIRI", "PSR B0531+21, synchrotron wisps, pulsar wind, 2005 time-lapse"),
     "3c-273": ("Quasar 3C 273 (1226+023, J1229+0203)", "NRAO VLBA and Hubble ACS/WFC", "MOJAVE, 15 GHz, F606W, relativistic jet, 1995–2026 time-lapse"),
@@ -75,6 +78,7 @@ PLATE_TITLES = {
     "ngc-6365": "NGC 6365 (Arp 30) in Euclid Light · coadd",
 }
 IMAGE_DESCRIPTIONS = {
+    "hh-1008/jwst_ir-1536.webp": "A long dust pillar ending in a glowing round head among stars, in Webb infrared.",
     "bhr-71/jwst_ir-1536.webp": "Two glowing cavities open into arcs of shocked gas against a field of stars.",
     "galactic-center/complete-768.webp": "Milky Way Galactic Center with MeerKAT radio filaments, Chandra X-rays, SOFIA magnetic-field lines and Pan-STARRS1 starlight.",
     "mrc-0600-399/complete-768.webp": "Bent jets from MRC 0600-399 in Abell 3376, combining MeerKAT, Chandra, Euclid and DECam data.",
@@ -82,6 +86,14 @@ IMAGE_DESCRIPTIONS = {
     "eso-300-014-768.webp": "Star-forming knots in the spiral galaxy ESO 300-014 (PGC 11812), seen by Euclid VIS and DECam.",
     "io-loki-patera/card-800.webp": "Half-lit Io (Jupiter I) with Loki Patera glowing in JunoCam visible light and JIRAM infrared.",
     "io-loki-patera/swath.png": "JIRAM's infrared observation footprint across Io (Jupiter I) around Loki Patera, registered on the JunoCam globe.",
+}
+# What the picture shows, for the metadata inside image files, where the page
+# description talks about the page's controls instead.
+IMAGE_CAPTIONS = {
+    "hh-1008": "A dust pillar beside the Herbig–Haro jet HH 1008 in the South Pillars of the Carina Nebula, about 7,500 light-years away. Webb infrared shows the dust glowing and young stars inside the pillar’s head.",
+    "bhr-71": "BHR 71, a dark cloud of dust and gas in Musca about 600 light-years away, where two newborn stars drive outflows that Webb sees glowing in infrared.",
+    "crab": "The Crab Nebula (M1), the expanding remnant of the supernova seen in 1054, with the pulsar wind at its centre, from CFHT, Hubble and Webb observations.",
+    "3c-273": "The quasar 3C 273 and its jet, from a Hubble portrait and 30 years of VLBA radio observations of the jet near its core.",
 }
 MRC_NEIGHBORS = {
     "galaxy-b": "Galaxy B (PGC 18303)",
@@ -270,7 +282,7 @@ def plate_metadata(page, card, source, output):
     if not instruments or not credit:
         raise ValueError(f"{source} needs named instruments and a publication credit")
 
-    downloads = re.findall(r'<a data-size="(?:full|4k)"[^>]* href="(/assets/plates/[^"]+)"', page)
+    downloads = re.findall(r'<a data-size="(?:full|8k|4k)"[^>]* href="(/assets/plates/[^"]+)"', page)
     image = next((path for path in downloads if (output / path.lstrip("/")).is_file()), preview)
     image = {
         "io-loki-patera": "/assets/plates/io-loki-patera/io-loki-patera-1600.jpg",
@@ -298,6 +310,8 @@ def plate_schema(plate, slug):
          "publisher": PUBLISHER, "image": {"@id": url + "#image"}},
         {"@type": "ImageObject", "@id": url + "#image", **details,
          "contentUrl": ORIGIN + plate.image, "thumbnailUrl": ORIGIN + plate.preview,
+         "license": LICENSE, "acquireLicensePage": url,
+         "copyrightNotice": f"Spencer Nunamaker. CC BY 4.0. {plate.credit}",
          "representativeOfPage": True},
     ]})
 
@@ -365,6 +379,39 @@ def studio_page(featured, featured_route):
     </figure>
   </noscript>""", 1)
     return re.sub(r'(href|src)="(?=(?:studio\.|credit\.schema))', r'\1="/assets/studio/', page)
+
+
+def published_images(page, plate):
+    """The plate's own image files a visitor can download or that search engines are pointed to."""
+    linked = re.findall(r'href="/assets/plates/([^"?#]+)"', page)
+    hero = re.findall(r'<img\b[^>]*fetchpriority="high"[^>]*src="/assets/plates/([^"?#]+)"', page)
+    hero += re.findall(r'<img\b[^>]*src="/assets/plates/([^"?#]+)"[^>]*fetchpriority="high"', page)
+    hero += re.findall(r'<img\b[^>]*\bdata-publish\b[^>]*src="/assets/plates/([^"?#]+)"', page)
+    named = [path.removeprefix("/assets/plates/") for path in (plate.preview, plate.image)]
+    return [path for path in dict.fromkeys(linked + hero + named) if Path(path).suffix.lower() in FORMATS]
+
+
+def stamp_plate_images(output, page, plate, slug, source):
+    """Embed who made the image, what it shows and its CC BY 4.0 licence in each published file."""
+    year = last_modified(f"docs/deep-dives/{source}.html")[:4]
+    fields = {
+        "title": plate.name,
+        "description": IMAGE_CAPTIONS.get(source, plate.description),
+        "creator": CREATOR["name"],
+        "credit": f"{CREATOR['name']} / coadd",
+        "rights": f"© {year} {CREATOR['name']}. Licensed under CC BY 4.0. {plate.credit}",
+        "url": f"{ORIGIN}/{slug}",
+        "keywords": [plate.name, *re.split(r",\s*", plate.instruments + ", " + plate.keywords)],
+        "source": plate.instruments,
+        "year": year,
+    }
+    stamped = []
+    for path in published_images(page, plate):
+        target = output / "assets" / "plates" / path
+        if target.is_file():
+            stamp(target, fields, f"{plate.name}. {fields['rights']} {fields['url']}")
+            stamped.append(path)
+    return stamped
 
 
 def last_modified(*paths):
@@ -514,6 +561,9 @@ def build(output):
         image_tag = primary[0].replace('alt="', f'alt="{escape(plate.alt)}. ', 1)
         page = page[:primary.start()] + image_tag + page[primary.end():]
         pages[slug] = page
+        stamped = stamp_plate_images(output, page, plate, slug, source)
+        if not stamped:
+            raise ValueError(f"{slug} has no published image to credit")
     featured = next(iter(plates))
     pages["index"] = render_home(cards, slugs, plates)
     pages["studio"] = studio_page(plates[featured], featured)

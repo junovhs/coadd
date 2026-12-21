@@ -31,6 +31,29 @@ def color(a, b, c, d):
     return rgb * v[:, :, None], valid
 
 
+def fill_holes(a):
+    """Interpolate interior missing pixels (DQ-flagged or saturated cores) from
+    surrounding valid samples by normalized Gaussian convolution. Display only:
+    survey edges stay NaN; returns the filled array and the filled-pixel mask."""
+    from scipy import ndimage as nd
+
+    v = np.isfinite(a)
+    hole = nd.binary_fill_holes(nd.binary_closing(v, iterations=3)) & ~v
+    out_ = a.copy()
+    z = np.where(v, a, 0).astype("f")
+    m = v.astype("f")
+    todo = hole.copy()
+    for s in (1, 2, 4, 8, 16, 32, 64):
+        k = int(6 * s) | 1
+        den = cv2.GaussianBlur(m, (k, k), s)
+        ok = todo & (den > 1e-4)
+        out_[ok] = cv2.GaussianBlur(z, (k, k), s)[ok] / den[ok]
+        todo &= ~ok
+        if not todo.any():
+            break
+    return out_, hole
+
+
 def oriented(k):
     # Resample from SCI only once onto the native F162M pixel lattice.
     with fits.open(out / "cache" / files[k]) as h:
@@ -60,7 +83,13 @@ def oriented(k):
 
 if __name__ == "__main__":
     small = False
-    imgs = [oriented(k) for k in range(4)]
+    dest = Path(sys.argv[1]) if len(sys.argv) > 1 else out
+    dest.mkdir(exist_ok=True)
+    if (out / "clean" / "clean3.npy").exists():
+        # restacked, interpolated and spike-subtracted bands from clean.py
+        imgs = [np.load(out / "clean" / f"clean{k}.npy") for k in range(4)]
+    else:
+        imgs = [fill_holes(oriented(k))[0] for k in range(4)]
     h, w = imgs[0].shape
     master = np.empty((h, w, 3), "uint16")
     mask = np.zeros((h, w), "uint8")
@@ -77,17 +106,17 @@ if __name__ == "__main__":
         cv2.imwrite("/tmp/color.png", (master[::2, ::2] // 256).astype("uint8"))
     else:
         print(np.bincount(mask.ravel()), master.max())
-        cv2.imwrite("out/master.png", master, [cv2.IMWRITE_PNG_COMPRESSION, 2])
-        cv2.imwrite("out/coverage.png", mask)
+        cv2.imwrite(str(dest / "master.png"), master, [cv2.IMWRITE_PNG_COMPRESSION, 2])
+        cv2.imwrite(str(dest / "coverage.png"), mask)
         crop = master[200:4520, 3010:10690]
         print("crop", np.bincount(mask[200:4520, 3010:10690].ravel()))
         for label, img in [
             ("8K", crop),
             ("4K", cv2.resize(crop, (3840, 2160), interpolation=cv2.INTER_AREA)),
         ]:
-            cv2.imwrite("out/" + label + ".png", img, [cv2.IMWRITE_PNG_COMPRESSION, 2])
+            cv2.imwrite(str(dest / (label + ".png")), img, [cv2.IMWRITE_PNG_COMPRESSION, 2])
             cv2.imwrite(
-                "out/" + label + ".jpg",
+                str(dest / (label + ".jpg")),
                 (img // 256).astype("uint8"),
                 [cv2.IMWRITE_JPEG_QUALITY, 97],
             )

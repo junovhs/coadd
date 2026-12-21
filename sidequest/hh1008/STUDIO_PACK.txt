@@ -1,0 +1,46 @@
+HH 1008 · G287.73−0.92 for coadd Studio
+========================================
+
+1. Open Studio and drag the whole hh-1008 folder onto the page.
+   (Or click "Open Folder" and pick it.)
+2. Grade. "Export 8K" writes the full 7,680 x 4,320 frame.
+
+Contents
+- observation.json / observation.f32: 1,920 x 1,080 preview. Colour planes:
+    red   = F470N (H2 4.70 um) + F444W dust
+    green = F164N ([Fe II] 1.64 um) + F444W + a little F162M
+    blue  = F162M (1.62 um, stars) + F164N
+  plus a luminance plane. These are the 8K.png colour weights before any
+  tone curve, so a neutral grade starts from the same balance.
+- native-vis.f32: full 7,680 x 4,320 luminance on the F162M grid
+  (0.031 arcsec/px), used for 100% view and the 8K export.
+- native-repair.bin: empty on purpose (repairs are baked in).
+- fits/F162M.fits, F164N.fits, F444W.fits, F470N.fits: the four cleaned
+  bands on the same 7,680 x 4,320 frame, float32 MJy/sr, with WCS (FITS
+  row order, so north is right when displayed). Use these to grade in any
+  other tool. Studio's loose-FITS import takes only the first three.
+
+Orientation: the frame keeps the NIRCam F162M layout. North points right
+and slightly up (as described in README.md). Rotate in your editor if you want north up.
+
+Fixes baked into these pixels
+- Missing pixels in the Webb mosaics refilled from the individual Webb
+  exposures (median of 3+, lower of 2, or one sample that agrees with its
+  neighbours), after matching each exposure's sky level.
+- Remaining interior gaps, mostly saturated star cores, interpolated from
+  their surroundings. No detail is generated.
+- Two long diffraction spikes from bright stars at and beyond the top edge
+  (a diagonal across the frame and a vertical line on the right) fitted
+  and subtracted in every band. Near the top edge and beside the bright star
+  it passes, the vertical spike is kept: there it reads as a star's spike.
+- Ghosts present in only one filter, replaced by that filter's partner taken
+  at nearly the same wavelength (F162M/F164N, F444W/F470N; fixed filter
+  ratio, local level match, soft edge): a ring ~16 arcsec across in F444W,
+  23 F162M ghosts, 7 F164N ghosts and 8 one-filter hot spots. F164N-only
+  patches that are extended (5 of them, likely real [Fe II] knots) are kept.
+The masks and logs are in results/hh1008/clean (flags.png, clean.json,
+restack*.json, sibling*.npy).
+
+Data: NASA, ESA, CSA / JWST program 5408 obs 20 (PI M. Reiter).
+Processing: Spencer Nunamaker. Rebuild: sidequest/hh1008/README.md in
+github.com/junovhs/coadd.

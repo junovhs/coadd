@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HH 1008 · Hubble saw a dark finger of dust in Carina. Webb looked inside and found it glowing</title>
+<meta name="description" content="Slide between Hubble’s visible-light shadow and Webb’s infrared view of a dust pillar beside the jet HH 1008 in the Carina Nebula. Download the 8K image and two looping GIFs.">
+<meta property="og:image" content="https://junovhs.github.io/coadd/deep-dives/assets/hh-1008/hh-1008-1920.jpg">
+<link rel="stylesheet" href="../gs.css">
+<style>
+<style>
+
+.field{width:100%;background:#080a0e;color:#eee;border-block:1px solid #2b2e34;margin:0 auto 1.5rem}
+#inspection{--side:clamp(16rem,20vw,20.5rem);display:grid;grid-template-columns:minmax(0,1fr) var(--side);height:max(24rem,calc(86svh - var(--above,22rem)));background:#0e1015}
+#wipe{position:relative;overflow:hidden;touch-action:none;width:100%;height:100%;background:#050608}
+#sky,#marks,#before,#before img,#fallback{position:absolute;inset:0;width:100%;height:100%}
+#fallback{object-fit:cover;object-position:left center}
+#loading{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:.7rem;background:#050608;color:#ffcd72;font:600 .8rem/1 ui-monospace,monospace;letter-spacing:.08em;transition:opacity .35s;pointer-events:none}
+#loading span{display:block;width:min(16rem,50%);height:3px;background:#24262d;overflow:hidden;border-radius:2px}
+#loading i{display:block;height:100%;background:#ffcd72;transform:scaleX(0);transform-origin:left}
+#loading.done{opacity:0}
+#before,#fallback,#marks{pointer-events:none}
+#before{clip-path:inset(0 100% 0 0);overflow:hidden}
+#before img{transform-origin:0 0;max-width:none}
+#grip{position:absolute;left:0;inset-block:0;width:40px;transform:translateX(-50%);cursor:ew-resize;touch-action:none;background:linear-gradient(to right,transparent 19px,#ffcd72 19px 21px,transparent 21px)}
+#grip:after{content:'↔';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #ffcd72;border-radius:50%;background:#121318;color:#ffcd72;font:600 16px/30px system-ui;width:30px;text-align:center}
+#grip:focus-visible:after{outline:3px solid white}
+.guide{display:flex;flex-direction:column;justify-content:center;gap:.8rem;overflow:auto;padding:1rem 1.1rem;border-left:1px solid #262930}
+.guide h2{font-size:clamp(1.4rem,2vw,2rem);line-height:1.12;margin:.4rem 0 .6rem}
+.guide p{font-size:.96rem;color:#c3c7d0;line-height:1.5;margin:0}
+.guide .tools,.legend{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.guide .tools{justify-content:flex-end}
+.legend{color:#dbdfea;font:500 .75rem/1.35 system-ui}
+.legend span:last-child{color:#ffca71;text-align:right}
+.tools button{font:inherit;font-size:.85rem;background:none;color:#ffca71;padding:.5rem 0;border:0;cursor:pointer}
+.tools button:hover{text-decoration:underline}
+#places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.place{display:block;background:#151820;color:#f0f1f4;text-align:left;padding:0;border:1px solid #383b43;border-radius:.55rem;overflow:hidden;font:600 .94rem/1.25 system-ui;cursor:pointer}
+.place img{display:block;width:100%;object-fit:cover;aspect-ratio:660/370}
+.place span{display:block;padding:.45rem .55rem;font-size:.86rem}
+.place:hover,.place[aria-pressed=true]{border-color:#ffca71;color:#ffca71;background:#241f18}
+.guide .hint{font-size:.8rem;color:#a4aab6}
+#inspection:is(:fullscreen,.expanded){max-width:none;overflow:auto}
+#inspection.expanded{position:fixed;inset:0;z-index:999}
+#inspection:is(:fullscreen,.expanded){height:100svh}
+@media(min-width:851px){
+}
+@media(max-width:850px){
+ #inspection{display:block;height:auto}
+ #wipe{aspect-ratio:9/10;height:auto}
+ .guide{gap:.8rem;border:0;padding:1rem}
+ #places{grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+ .place{display:block;font-size:clamp(.74rem,2.5vw,.95rem);height:100%}
+ .place img{height:auto;display:block}
+ .place span{display:block;padding:.5rem .25rem;text-align:center}
+ .guide .detail{order:2}
+ .guide .tools{order:3}
+ .guide .hint{order:4}
+}
+.jet-sheet figcaption{color:var(--lb-text-2);font-size:.92rem;line-height:1.55;margin:.65rem 0}
+.jet-sheet{margin:1.35rem 0}
+.jet-sheet img{display:block;width:100%;height:auto}
+#main .story-head h1{width:100%;max-width:none;font-size:clamp(1.55rem,3.7vw,3rem);line-height:1.11;letter-spacing:-.025em;text-wrap:balance}
+#main .story-head .lede{max-width:92ch;text-wrap:balance}
+.jet-evidence a{text-underline-offset:.18em}
+.jet-evidence li+li{margin-top:.55rem}
+.downloads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin:1.5rem auto 2rem}
+.downloads strong{grid-column:1/-1;font-size:1.1rem}
+.downloads a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.18rem;background:#ffc353;color:#191206;border-radius:.6rem;min-height:5rem;padding:.85rem .45rem;font-size:1.06rem;font-weight:750;line-height:1.28;text-align:center;text-decoration:none}
+.downloads a:hover,.downloads a:focus-visible{background:#ffda87;color:#0e0c08}
+.downloads a:focus-visible{outline:2px solid white;outline-offset:3px}
+.downloads small{color:#493008;font-size:.82rem;font-weight:500}
+.downloads.social{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:-1rem}
+.downloads.social a{background:none;color:#ffca71;border:1px solid #ffca71;min-height:4.2rem}
+.downloads.social a:hover,.downloads.social a:focus-visible{background:#241f18;color:#ffda87}
+.downloads.social small{color:#d6b77d}
+.downloads p,.still figcaption{grid-column:1/-1;margin:0;color:#c3c7d0;font-size:.92rem;line-height:1.5}
+.downloads.social p a,.still figcaption a{all:revert;color:#ffca71}
+.still{margin:2rem 0 1.5rem}
+.still h2{font-size:1.35rem;margin:0 0 .8rem}
+.still img{display:block;width:100%;height:auto;border-radius:.4rem}
+.still figcaption{margin-top:.7rem}
+@media(max-width:760px){.downloads{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}figure .strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:1rem 0}
+.strip img{width:100%;aspect-ratio:7680/4160;border-radius:.35rem;display:block;margin-bottom:.4rem}
+.strip a{color:var(--lb-text-2);font-size:.85rem;text-decoration:none}
+.strip a:hover{color:var(--lb-gold)}
+</style>
+</head>
+<body class="gs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><a href="../case-studies.html">Spotlights</a></header>
+<main id="main">
+<header class="wrap story-head">
+ <span class="kicker">HH 1008 · Carina Nebula</span>
+ <h1>Hubble saw a dark finger of dust in Carina. Webb looked inside and found it glowing</h1>
+ <p class="lede">In Hubble’s visible light the pillar is a shadow against glowing gas. Drag the divider to see the same pillar in Webb’s infrared, on exactly the same stars.</p>
+ <p class="readout story-loc">Spencer Nunamaker</p>
+</header>
+
+<section class="field" aria-label="Compare visible light and infrared">
+ <div id="inspection">
+  <div id="wipe">
+   <img id="fallback" src="assets/hh-1008/jwst_ir-1536.webp" alt="The HH 1008 pillar in Webb infrared">
+   <div id="sky"></div>
+   <div id="loading" role="status"><b>0%</b><span><i></i></span>LOADING WEBB TILES</div>
+   <div id="before"><img src="assets/hh-1008/hubble-2794.webp" alt="The same pillar in Hubble visible light" fetchpriority="high"></div>
+   <div id="grip" tabindex="0" role="slider" aria-label="Visible-light share of the field" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+  </div>
+  <aside class="guide" aria-label="Field guide">
+   <div class="legend"><span>← Hubble · Visible (2015)</span><span>Webb · Infrared (2025) →</span></div>
+   <div class="detail" aria-live="polite">
+    <span class="kicker">Field guide · HH 1008</span>
+    <h2 id="feature">A pillar in two lights</h2>
+    <p id="note">Drag the gold line across the pillar. In visible light it is a dark cut-out lined with a bright rim. In infrared the dust itself glows and stars appear inside it. Pick a close-up to fly in.</p>
+   </div>
+   <nav id="places" aria-label="Fly to a detail">
+<button class="place" aria-pressed="false"><img src="assets/hh-1008/chapter-0.webp" alt=""><span>The head</span></button>
+<button class="place" aria-pressed="false"><img src="assets/hh-1008/chapter-1.webp" alt=""><span>Stars inside</span></button>
+<button class="place" aria-pressed="false"><img src="assets/hh-1008/chapter-2.webp" alt=""><span>The long stem</span></button>
+<button class="place" aria-pressed="false"><img src="assets/hh-1008/chapter-3.webp" alt=""><span>Full field</span></button>
+   </nav>
+   <div class="tools"><button id="expand">Full screen ⛶</button></div>
+   <p class="hint">Scroll or pinch to zoom. Drag the sky to pan, or move the divider to compare the same stars.</p>
+  </aside>
+ </div>
+</section>
+<div class="wrap">
+ <figure class="still">
+  <h2>HH 1008 in Webb infrared: the full image</h2>
+  <a href="assets/hh-1008/hh-1008-7680.jpg"><img data-publish src="assets/hh-1008/hh-1008-2560.jpg" width="2560" height="1387" loading="lazy" alt="The full Webb infrared image of the HH 1008 pillar in the Carina Nebula: a long rust-red dust pillar crossing a field of stars, ending at the right in a glowing, rounded head."></a>
+  <figcaption>The whole 4.0′ × 2.2′ field around HH 1008 in Carina’s South Pillars, from Webb NIRCam (program 5408), processed by Spencer Nunamaker. Click for the 8K original. Free to use under <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: credit “Spencer Nunamaker / coadd”.</figcaption>
+ </figure>
+ <nav class="downloads" aria-label="Download wallpapers and animations">
+  <strong>Free wallpapers &amp; animations</strong>
+  <a data-size="8k" href="assets/hh-1008/hh-1008-7680.jpg" download>8K<small>7,680 × 4,160</small><small>JPEG · 7.8 MiB</small></a>
+  <a href="assets/hh-1008/hh-1008-1920.jpg" download>1080p<small>1,920 × 1,040</small><small>JPEG · 0.4 MiB</small></a>
+  <a href="assets/hh-1008/hh1008_wide_hst_to_jwst_dissolve.gif" download>Wide GIF<small>800 × 433 · Hubble ↔ Webb</small><small>8.6 s · 20 fps · 15.0 MB</small></a>
+  <a href="assets/hh-1008/hh1008_head_zoom_dissolve.gif" download>Head GIF<small>760 × 760 · 2006 → 2015 → Webb</small><small>9 s · 20 fps · 15.9 MB</small></a>
+ </nav>
+ <nav class="downloads social" aria-label="Download versions sized for social media">
+  <strong>Sized for social, with a small credit</strong>
+  <a href="assets/hh-1008/social/hh-1008-landscape-2400x1350.jpg" download>Landscape<small>2,400 × 1,350 · X, Reddit, Bluesky</small></a>
+  <a href="assets/hh-1008/social/hh-1008-portrait-1080x1350.jpg" download>Portrait 4:5<small>1,080 × 1,350 · Instagram</small></a>
+  <a href="assets/hh-1008/social/hh-1008-story-1080x1920.jpg" download>Story 9:16<small>1,080 × 1,920 · Stories, TikTok</small></a>
+  <p>Every download is free under <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Please credit “Spencer Nunamaker / coadd”. The files carry this credit in their metadata.</p>
+ </nav>
+<dl class="quick">
+ <div><dt>Distance</dt><dd>~7,500 light-years</dd><dd>Carina’s South Pillars</dd></div>
+ <div><dt>Field of view</dt><dd>4.0′ × 2.2′</dd><dd>About 8.7 × 4.7 light-years</dd></div>
+ <div><dt>The head</dt><dd>~0.7 light-years</dd><dd>About 45,000 times the Earth–Sun distance</dd></div>
+ <div><dt>Webb plate</dt><dd>31.9 megapixels</dd><dd>7,680 × 4,160 at 31 mas per pixel</dd></div>
+</dl>
+<p class="credit-line">Image processing and animation by Spencer Nunamaker. NASA, ESA and CSA (Webb NIRCam, program 5408) and NASA/ESA Hubble (ACS/WFC F658N), public MAST data.</p>
+</div>
+<article class="story-body">
+<section><h2>A shadow with a bright edge</h2>
+<p>The Carina Nebula is one of the busiest star factories in our galaxy. Its most massive stars flood the cloud with ultraviolet light, and the gas they strip off glows red. Hubble’s narrow red filter sees that glow, which is why most of the visible frame is bright.</p>
+<p>The pillar is what hasn’t been stripped yet. It is a column of cold gas and dust, thick enough that visible light can’t get through, so Hubble shows it as a silhouette. Look at its rim. Ultraviolet light is eating away at the surface, and the freshly lit gas traces the outline like a halo.</p>
+<p>Now slide the divider to the right. The sky behind the pillar goes dark, because Webb’s infrared filters don’t pick up that red glow. The pillar itself lights up instead, and stars appear right where Hubble saw solid black.</p></section>
+<section><h2>The head</h2>
+<figure class="jet-sheet"><a href="assets/hh-1008/hh1008_head_zoom_dissolve.gif"><img src="assets/hh-1008/hh1008_head_zoom_dissolve.gif" alt="The pillar’s head fading from Hubble 2006 to Hubble 2015 to Webb 2025" width="760" height="760" loading="lazy" style="max-width:38rem;margin:auto"></a>
+<figcaption>One-to-one pixels on the pillar’s head. The view fades from Hubble’s 2006 image to its 2015 image, then to Webb’s 2025 infrared and back. Every frame is a straight opacity blend of registered images. Nothing is interpolated or generated.</figcaption></figure>
+<p>At the tip, the pillar swells into a rounded head about 0.7 light-years across. In Hubble’s images it is a dark ball outlined by a bright crescent on the side facing the ultraviolet light. In Webb’s it is a lit cloud, with a cluster of point-like sources near the bright front edge.</p>
+<p>One of them sits near the catalog position of a young stellar object listed in the <a href="https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJS/194/14">Pan-Carina survey</a> as PCYC 666. Its core is so bright that the 4.4-micron band saturated, so its color in this picture isn’t reliable. Pillars like this one are places where stars form inside the dust while the outside is being worn away.</p>
+<p>The teal fringe around the head is real light. Compared with the pillar, it gives off a larger share of its light at Webb’s shortest wavelength, so it comes out bluer. My color grade strengthens that tint. Treat it as a hint of scattered light, not as a measurement.</p></section>
+<section><h2>A jet in the neighborhood</h2>
+<p>Hubble surveys of Carina found <a href="https://arxiv.org/pdf/1002.4898#page=15">Herbig–Haro objects</a>, glowing shocks where jets from young stars hit the surrounding gas. HH 1008 is one of them. <a href="https://doi.org/10.1093/mnras/stx1489">Reiter and colleagues</a> compared two Hubble visits to measure how these shocks move across the sky.</p>
+<p>I don’t claim a source for the jet here. Joining knots by eye can mislead. In my inspection of two Webb narrowband filters, I found no unbroken trail of iron emission from the head or stem to the southern shock. Stripes, a bright star spike and changing background light limit that test. A brightness excess north of PCYC 666 is worth a closer look with a spectrograph, but it isn’t a detection of anything new.</p></section>
+<section><h2>Twenty years of looking</h2>
+<figure class="jet-sheet"><a href="assets/hh-1008/hh1008_wide_hst_to_jwst_dissolve.gif"><img src="assets/hh-1008/hh1008_wide_hst_to_jwst_dissolve.gif" alt="The whole field fading between Hubble visible light and Webb infrared" width="800" height="433" loading="lazy"></a>
+<figcaption>The full field, fading between Hubble’s 2015 visible view and my Webb infrared grade. The two images share the same pixel grid.</figcaption></figure>
+<p>Hubble photographed this pillar in March 2006 and again in March 2015. Webb observed it on June 15, 2025. The two Hubble images can be compared directly, because they use the same filter. Optical and infrared images show different light, so a shift between the Hubble and Webb panels doesn’t measure motion. Don’t read speeds from the animation.</p></section>
+<section><h2>How I made it</h2>
+<p>The Webb data come from <a href="https://www.stsci.edu/jwst-program-info/download/jwst/pdf/5408/">program 5408, observation 20</a>: F162M and F164N at 1.6 microns and F444W and F470N at 4.4 and 4.7 microns. I put them on one 31.2-milliarcsecond grid, the native sampling of the short-wavelength camera. Color follows wavelength, with the 1.6-micron filters toward blue and the 4.4- and 4.7-micron filters toward red and orange.</p>
+<p>Before grading, I cleaned the data itself. A very bright star just above the frame threw a diffraction spike down the whole image, so I modeled and subtracted it. I re-matched the background levels of the 120 individual exposures, the way Webb’s pipeline does, which removed faint seams between detectors. The stars cut off above the frame also cast a smooth glow into the top-right corner, and I removed it as background. I trimmed 160 rows off the top.</p>
+<p>The bright blue star at upper right needed the most work. Its center saturated at 1.6 microns, so I refilled the core from its unsaturated 4.7-micron image, scaled to the star’s color measured in its outer light. Where the spike crossed the star’s halo, I rebuilt that strip from the star’s own pattern on the opposite side, leaving other stars out. I also removed an orange glow of dust around it. That dust is real, so this is an aesthetic choice. Every step is recorded in the FITS headers.</p>
+<p>I finished the grade in Siesta with a highlight-recovery layer for the head, several curves, a light-and-detail adjustment, a palette match toward a reference look and film grain at 30%. The palette match is an artistic choice. It changes hues but not where light is. No AI upscaling or painting was used.</p>
+<p>The Hubble layer is the public ACS F658N image. That filter passes hydrogen-alpha and nearby nitrogen lines. I resampled it onto the Webb grid from its world coordinates. Across the frame, 797 stars matched within four pixels in the 2015 image, with a median offset of 18 milliarcseconds, about 0.6 Webb pixels. The 2006 image matched 773 stars at 26 milliarcseconds. Part of that spread comes from the stars’ own motions.</p>
+<p>I also made continuum-subtracted maps: F164N minus scaled F162M for iron, and F470N minus scaled F444W for molecular hydrogen. These are signed excesses, not pure line images. Differences in stellar color, dust and point spread survive the subtraction, and readout stripes dominate the iron map. They aren’t in the animations.</p></section>
+<section class="jet-evidence"><h2>Research links</h2>
+<ul>
+<li><a href="https://arxiv.org/pdf/1002.4898#page=15">Smith, Bally and Walborn (2010)</a> catalogued Herbig–Haro jets in Hubble’s Carina survey.</li>
+<li><a href="https://doi.org/10.1093/mnras/stx1489">Reiter et al. (2017)</a> compared two Hubble epochs of Carina’s jets.</li>
+<li><a href="https://doi.org/10.1088/0004-6256/149/3/101">Hartigan et al. (2015)</a> added ground-based 2.12-micron images of the region.</li>
+<li><a href="https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJS/194/14">Povich et al. (2011)</a> published the Pan-Carina young stellar object catalog.</li>
+<li><a href="https://www.stsci.edu/jwst-program-info/download/jwst/pdf/5408/">Webb program 5408</a> and the <a href="https://mast.stsci.edu/">MAST archive</a> supplied the images.</li>
+</ul></section>
+</article></main>
+<footer class="foot"><a href="../case-studies.html">Spotlights</a></footer>
+<script src="vendor/openseadragon-6.1.1.min.js"></script>
+<script src="hh-1008.js" type="module"></script>
+</body></html>
